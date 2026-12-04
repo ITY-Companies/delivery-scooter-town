@@ -16,7 +16,8 @@ function renderShop() {
     const owned = save.owned[k];
     const lockedBy = v.needs && !save.districts[v.needs] ? DISTRICTS[v.needs].name : null;
     const w = rideWorld(k), here = w === curWorld(), townName = w === 1 ? 'Dune Town' : 'the city';
-    const equipBtns = owned ? players.map((p, i) => {
+    const riders = players.length ? players : [{ vk: rideFor(0, 0) }];  // (from the main menu: player 1's city ride)
+    const equipBtns = owned ? riders.map((p, i) => {
       const lbl = players.length > 1 ? `P${i + 1} ` : '';
       if (here) return `<button data-equip="${k}" data-p="${i}" ${p.vk === k ? 'disabled' : ''}>${p.vk === k ? `${lbl}Riding ✓` : `Ride it ${lbl}`.trim()}</button>`;
       const picked = rideFor(i, w) === k;                                  // (other town: choose it for when you travel there)
@@ -37,7 +38,7 @@ function renderShop() {
   const cw = curWorld();
   document.getElementById('shopDistricts').innerHTML = DISTRICTS.map((D, i) => {
     const firstOfWorld = DISTRICTS.findIndex(E => worldOf(DISTRICTS.indexOf(E)) === worldOf(i)) === i;
-    const travel = save.districts[i] && firstOfWorld && worldOf(i) !== cw
+    const travel = started && save.districts[i] && firstOfWorld && worldOf(i) !== cw
       ? `<button class="travel" data-travel="${worldOf(i)}">🚚 Travel to ${WORLDS[worldOf(i)].name}</button>` : '';
     const ds = D.world ? `The next town: a sandy desert with adobe houses, a saloon, dune jumps and 3 new rides (Old Truck, Dune Buggy, 4x4 Pickup). Pays ×${D.mult} per box.`
       : `Pays ×${D.mult} per box${i ? ' · new restaurants, new ramps' : ''}`;
@@ -89,6 +90,7 @@ document.getElementById('shop').addEventListener('click', e => {
   }
   if (b.dataset.travel !== undefined) { travelTo(+b.dataset.travel); toggleShop(false); return; }
   persist(); renderShop();
+  if (!started) refreshMenu();                                            // bought / equipped from the main menu
 });
 document.getElementById('shopBtn').addEventListener('click', () => toggleShop());
 // 🚚 travel between the towns (boxes you carry come along; on foot you hop back on first)

@@ -277,3 +277,57 @@ body.short #camBtn { bottom: calc(env(safe-area-inset-bottom) + 134px); width: 5
 .loadstatus .loadbar i { display: block; height: 100%; width: 0; background: #ff5a5f; transition: width .2s; }
 .loadstatus.failed { color: #c1121f; line-height: 1.5; }
 .loadstatus.failed button { margin-top: 8px; }
+
+/* ---------- main menu: your rider stands in the town on the left, the dashboard sits on the right ---------- */
+#title.menu { justify-content: flex-end; background: linear-gradient(90deg, rgba(20,30,50,0) 35%, rgba(20,30,50,.25)); padding: 14px 18px; }
+.menupanel { max-width: 600px; width: 60%; padding: 18px 22px; }
+.menuhead { display: flex; align-items: flex-start; gap: 10px; }
+.menuhead > div:first-child { flex: 1; min-width: 0; }
+.menupanel h1 { margin: 0; font-size: 32px; line-height: 1.1; }
+.menupanel .tag { font-size: 15px; margin: 4px 0 10px; color: #4a5568; }
+.menupills { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.menupills .pill { font-size: 15px; background: #ffd23f; }
+.menupills .pill.streak { background: #ffe0cc; color: #c2410c; }
+.playrow { margin-bottom: 8px; }
+button.big.play { background: #2b9348; flex: 1; }
+.menugrid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 10px; margin: 8px 0 10px; }
+.msec { background: #f1f5fb; border-radius: 14px; padding: 10px 12px; }
+.msec h3 { margin: 0 0 6px; font-size: 16px; }
+.msec .streakline { font-size: 13px; margin-bottom: 6px; }
+.daybar { height: 8px; margin-bottom: 8px; }
+.mchal > div { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 3px 0; border-top: 1px solid #dde3ec; }
+.mchal > div.done { color: #2b9348; }
+.mchal em { font-style: normal; font-weight: 700; white-space: nowrap; }
+.mrec { font-size: 13px; line-height: 1.75; }
+.mrec b { float: right; }
+.menubtns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.menubtns button { background: #e9edf5; color: #1d2433; font-size: 14px; padding: 10px 6px; }
+.menufoot { margin-top: 8px; font-size: 11px; color: #8d99ae; text-align: right; }
+.menuride { position: absolute; left: 18px; bottom: 16px; background: rgba(255,255,255,.92); border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: 15px; box-shadow: 0 3px 0 rgba(0,0,0,.18); }
+.menuride:empty { display: none; }
+body.small .menupanel { width: 64%; padding: 12px 14px; }
+body.small .menupanel h1 { font-size: 22px; }
+body.small .menupanel .tag { font-size: 12px; margin: 2px 0 6px; }
+body.small .menupills .pill { font-size: 12px; }
+body.short #title.menu { padding: 8px 10px; }
+body.short .menugrid { gap: 6px; margin: 4px 0 6px; }
+body.short .msec { padding: 6px 9px; }
+body.short .msec h3 { font-size: 13px; margin-bottom: 3px; }
+body.short .mchal > div, body.short .mrec, body.short .msec .streakline { font-size: 11.5px; }
+body.short .mrec { line-height: 1.5; }
+body.short .menubtns button { font-size: 12px; padding: 7px 4px; }
+body.short .menufoot { display: none; }
+body.short .menupanel .tag { display: none; }
+
+/* ---------- how to play + pause ---------- */
+.howcard { max-width: 760px; }
+.howcard p { line-height: 1.5; margin: 6px 0; }
+.howcard .controls { margin-bottom: 6px; }
+.pausecard { max-width: 420px; text-align: center; }
+.pausecard h2 { margin: 0 0 4px; }
+.pausebtns { display: grid; gap: 8px; margin: 12px 0 4px; }
+.pausebtns button { padding: 11px 14px; background: #e9edf5; color: #1d2433; }
+.pausebtns button.big.play { background: #2b9348; color: #fff; }
+.pausebtns button.quit { background: #ffe0cc; color: #9a3412; }
+.pausebtns button.quit.confirm { background: #c1121f; color: #fff; }
+#howto, #settings { z-index: 12; }                /* above the pause menu, which opens them */

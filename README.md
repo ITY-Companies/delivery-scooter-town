@@ -19,6 +19,10 @@ The game is a static website: no server code and no build step. Upload the folde
 - **Needs the internet:** Three.js, cannon-es and the Fredoka font load from jsDelivr / Google Fonts.
 - **Loading screen:** Solo stays greyed out with a progress bar until the town (about 10 MB of models) has loaded. If something fails (no connection, or a device without WebGL), players see a message and a Try again button instead of a frozen screen.
 
+## Menus
+- **Main menu:** your rider is parked on your current ride in front of your house, next to a dashboard: money, streak, today's deliveries and daily challenges, your records, and shortcuts to the Garage & shop, Style, How to play and Settings. Rides and styles you pick there show on the parked rider straight away.
+- **Pause:** press **Esc** or tap **⏸** in the top bar. The game also pauses by itself when you switch apps or tabs. From the pause menu: Resume, How to play, Settings, or **Save and quit to menu** (tap twice; money, rides, upgrades and records are kept, orders in progress are dropped).
+
 ## How it plays
 - **Stack and balance:** Pick up boxes inside a restaurant (see below) and load them onto your rack. The more boxes you stack, the more the tower wobbles. Lean with **Q / E** to fight the sway. If the tower tips past the red zone, the top box falls off. Ride over a fallen box slowly to scoop it back up.
 - **Rides:** The Scooter is stable with 3 boxes. The Cargo Bike carries 6 but wobbles like jelly. The Motorcycle carries 8 and is fast, so you have to slow down for corners.
@@ -93,6 +97,7 @@ The game's code is in `src/`, one file per part of the game. The number in front
 | `20-startup.js` | Runs after the models load: builds the town, Solo / Co-op buttons, the tutorial |
 | `21-effects.js` | Interior lights, exhaust smoke |
 | `22-main-loop.js` | `update()`, `render()`, the frame loop, and the `window.__dst` debug hook |
+| `23-menu.js` | Main menu dashboard (with your parked rider), How to play, pause menu |
 
 How it fits together:
 - All the files share one scope, so a function or variable from any file can be used in any other. To find where something is defined, search `src/` for `function name` or `const name`.

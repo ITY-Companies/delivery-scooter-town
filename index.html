@@ -35,23 +35,54 @@
   <div class="pill btn bag" id="bagBtn">🎒 <span id="bagCount">0</span><span class="keyhint"> [G]</span></div>
   <div class="pill btn" id="shopBtn">🛒 Shop [B]</div>
   <div class="pill btn gear" id="settingsBtn" title="Settings">⚙️</div>
+  <div class="pill btn gear" id="pauseBtn" title="Pause (Esc)">⏸</div>
 </div>
 <div id="fps" class="hidden"></div>
 <div id="eventBanner" class="hidden"></div>
 <div id="coach" class="hidden"><span class="cstep"></span><span class="ctext"></span><button id="coachSkip">Skip</button></div>
 <div id="panels"></div>
 
-<div id="title" class="overlay">
-  <div class="card titlecard">
-    <h1>🛵 Delivery Scooter Town</h1>
-    <p class="tag">Stack the boxes. Keep your balance. Try not to ragdoll into a bakery.</p>
-    <div id="titleStreak" class="streakline"></div>
-    <div class="row">
-      <button id="soloBtn" class="big" disabled>Solo</button>
-      <button id="coopBtn" class="big alt" disabled>Co-op · split screen</button>
-      <button id="titleSettings" class="big gearbig">⚙️ Settings</button>
+<div id="title" class="overlay menu">
+  <div id="menuRide" class="menuride"></div>
+  <div class="card menupanel">
+    <div class="menuhead">
+      <div>
+        <h1>🛵 Delivery Scooter Town</h1>
+        <p class="tag">Stack the boxes. Keep your balance. Try not to ragdoll into a bakery.</p>
+      </div>
+      <div class="menupills"><span class="pill" id="menuMoney">💰 $0</span><span class="pill streak" id="menuStreak">🔥 0</span></div>
+    </div>
+    <div class="row playrow">
+      <button id="soloBtn" class="big play" disabled>▶ Play</button>
+      <button id="coopBtn" class="big alt" disabled>👥 Co-op · split screen</button>
     </div>
     <div id="loadStatus" class="loadstatus" role="status">Loading the town… <span id="loadPct">0%</span><div class="loadbar"><i id="loadBar"></i></div></div>
+    <div class="menugrid">
+      <section class="msec">
+        <h3>📅 Today</h3>
+        <div id="titleStreak" class="streakline"></div>
+        <div class="cbar daybar"><i id="menuDayBar"></i></div>
+        <div id="menuDaily" class="mchal"></div>
+      </section>
+      <section class="msec">
+        <h3>🏅 Your records</h3>
+        <div id="menuRecords" class="mrec"></div>
+      </section>
+    </div>
+    <div class="menubtns">
+      <button data-menu="garage">🏍️ Garage &amp; shop</button>
+      <button data-menu="style">🎨 Style</button>
+      <button data-menu="howto">❓ How to play</button>
+      <button id="titleSettings">⚙️ Settings</button>
+    </div>
+    <div class="menufoot" id="menuVersion"></div>
+  </div>
+</div>
+
+<div id="howto" class="overlay hidden">
+  <div class="card howcard">
+    <div class="shophead"><h2>❓ How to play</h2><button id="closeHowto">Got it</button></div>
+    <h3>🎮 Controls</h3>
     <div class="controls touchonly">
       <div><b>🕹️ Left thumb</b><br>Drag anywhere on the left side: up = gas, down = brake, sideways = steer (or walk)</div>
       <div><b>👍 Right thumb</b><br>Drag on the right side to look around<br>◀ ▶ lean · 🛵 hop off / on · 🤸 yeet · ↺ reset<br>🎥 switch camera view</div>
@@ -62,7 +93,27 @@
       <div><b>Player 2</b><br>I J K L or arrows drive / walk<br>U / O or , / . lean<br>H = hop off / on<br>8 9 0 = buy / use<br>Right Shift = yeet · P = reset / tow</div>
       <div><b>Everyone</b><br>T = tasks · G = snack bag · B = shop &amp; garage<br>C = camera view · drag the mouse on the right to look<br>Gamepads: stick, RT/LT, LB/RB lean,<br>X hop off/on, B/D-pad buy, Y yeet</div>
     </div>
-    <p class="hint">Park at a glowing restaurant, hop off and walk inside to grab boxes from the counter, carry them to your ride, then deliver to the matching coloured house. Taller stacks pay more but wobble more — lean against it. Watch your 🍔 hunger and ⚡ energy: eat at food stalls or home, sleep in your bed. Keep the ⛽ tank topped up at gas stations.</p>
+    <h3>📦 Deliveries</h3>
+    <p>Open <b>📋 Tasks</b> and take an order. Follow the route on the minimap to the glowing restaurant, park in its orange ring, hop off and walk inside to the counter to grab the boxes. Carry them to your ride, hop on, and ride to the customer's coloured ring.</p>
+    <p>Taller stacks pay more but wobble more: lean against the sway to keep the tower up. Fast, careful and crash-free deliveries earn ⭐⭐⭐, and good deliveries in a row build a 🔥 combo that multiplies your pay.</p>
+    <h3>🍔 Look after yourself</h3>
+    <p>Your rider gets <b>hungry</b> and <b>tired</b>, and your ride burns <b>gas</b>. Hungry riders are slow, tired riders drift and wobble, and if either bar hits zero you pass out. Eat at food stalls or at home, sleep in your bed at home, and refuel at gas stations. Carry snacks in your 🎒 bag for long trips.</p>
+    <h3>💰 Money and progress</h3>
+    <p>Spend your pay in the 🛒 Shop: faster rides, a bigger rack, a gyro balancer, a bigger tank, new districts that pay more per box, and finally Dune Town. Do 5 deliveries a day to grow your 🔥 streak (+5% pay per day), and finish the 3 daily challenges for bonus cash.</p>
+  </div>
+</div>
+
+<div id="pause" class="overlay hidden">
+  <div class="card pausecard">
+    <h2>⏸ Paused</h2>
+    <div id="pauseInfo" class="taskhint"></div>
+    <div class="pausebtns">
+      <button id="pauseResume" class="big play">▶ Resume</button>
+      <button data-pause="howto">❓ How to play</button>
+      <button data-pause="settings">⚙️ Settings</button>
+      <button id="pauseQuit" class="quit">🏠 Save and quit to menu</button>
+    </div>
+    <p id="pauseQuitNote" class="taskhint">Your money, rides, upgrades and records are saved. Orders in progress are dropped.</p>
   </div>
 </div>
 

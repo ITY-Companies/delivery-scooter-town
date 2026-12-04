@@ -34,12 +34,13 @@ addEventListener('keydown', e => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
   keys.add(e.code);
-  if (!started) return;
+  if (e.code === 'Escape' && typeof handleMenuEscape === 'function' && handleMenuEscape()) return;   // pause / main menu (23-menu.js)
+  if (!started || pauseOpen || howtoOpen) return;
   if (e.code === 'KeyB' || (e.code === 'Escape' && shopOpen)) { if (tasksOpen) toggleTasks(false); if (bagOpen) toggleBag(false); toggleShop(); }
   if (e.code === 'KeyT' || (e.code === 'Escape' && tasksOpen)) toggleTasks();
   if (e.code === 'KeyG' || (e.code === 'Escape' && bagOpen)) toggleBag();
   if (e.code === 'Escape' && settingsOpen) toggleSettings(false);
-  if (shopOpen || tasksOpen || settingsOpen || bagOpen) return;   // menus open: game is paused, no riding / hopping
+  if (gamePaused()) return;                                       // menus open: game is paused, no riding / hopping
   if (e.code === 'KeyC') cycleCamView();
   players.forEach((p, i) => {
     if (e.code === KEYMAP[i].reset) p.reset();

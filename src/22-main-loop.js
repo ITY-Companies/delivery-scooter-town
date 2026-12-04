@@ -51,9 +51,7 @@ let persistT = 5;
 function render() {
   const w = viewW(), h = viewH();
   if (!started) {
-    const a = performance.now() * 0.00005;
-    menuCam.position.set(Math.cos(a) * 120, 70, Math.sin(a) * 120); menuCam.lookAt(0, 0, 0);
-    menuCam.aspect = w / h; menuCam.updateProjectionMatrix();
+    aimMenuCamera(w, h);                                                 // main menu: your rider in front of your house (23-menu.js)
     renderer.setScissorTest(false); renderer.setViewport(0, 0, w, h); renderer.render(scene, menuCam);
     return;
   }
@@ -80,8 +78,8 @@ function frame(now) {
   const realDt = (now - last) / 1000;
   let dt = Math.min(0.033, realDt); last = now;
   updateFps(realDt);
-  if (started && (shopOpen || tasksOpen || settingsOpen || bagOpen)) muteEngines();   // paused: engines go quiet
-  if (started && !shopOpen && !tasksOpen && !settingsOpen && !bagOpen) {
+  if (started && gamePaused()) muteEngines();                          // paused: engines go quiet
+  if (started && !gamePaused()) {
     if (slowmo > 0) { const k = slowmo / slowmoLen; slowmo -= dt; dt *= 1 - 0.55 * k * k; }   // starts at 45% speed, eases back to 100%
     update(dt);
   } else if (!started) { updateTraffic(dt); world.step(1 / 60, dt, 2); }
