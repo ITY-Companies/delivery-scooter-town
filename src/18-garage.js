@@ -196,22 +196,29 @@ function renderStyle() {
   buildShowcase(curRide(), cos);
   const hex = c => '#' + new THREE.Color(c).getHexString();
   const owned = (slot, c) => save.cosOwned.includes(`${slot}:${c}`);
-  const tabs = [['hat', '⛑️ Helmets'], ['skin', '👕 Skins'], ['colors', '🎨 Colours']];
+  const tabs = [['hat', '⛑️ Helmets'], ['skin', '👕 Suits'], ['colors', '🎨 Colours']];
   let html = `<div class="tabs stabs">${tabs.map(([k, l]) => `<button data-stab="${k}" class="${styleTab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   const toShop = what => `<button class="gbtn more" data-mode="shop" data-to="style">🛒 Get more ${what} in the Shop</button>`;
   if (ITEM_SLOTS[styleTab]) {
     const slot = styleTab, L = ITEM_SLOTS[slot];
     const items = Object.entries(L).filter(([k]) => shop || owned(slot, k));
-    html += `<p class="gdesc">${shop ? (slot === 'hat' ? 'Helmet styles. 🎨 ones take your helmet colour.' : 'A skin changes your whole outfit.') + ' Tap to try it on.'
-      : `Your ${slot === 'hat' ? 'helmets' : 'skins'}. Tap to wear.`}</p>
+    html += `<p class="gdesc">${shop ? (slot === 'hat' ? 'Helmet styles. 🎨 ones take your helmet colour.' : 'A suit changes your whole outfit. Ones marked with a helmet match it as a set.') + ' Tap to try it on.'
+      : `Your ${slot === 'hat' ? 'helmets' : 'suits'}. Tap to wear.`}</p>
       <div class="hgrid"><button class="hcard ${cos[slot] == null ? 'on' : ''}" data-style="${slot}" data-c="default"><i>${slot === 'hat' ? '⛑️' : '🧥'}</i><b>Classic</b><em class="ok">${cos[slot] == null ? '✓ Wearing' : 'Free'}</em></button>`;
     for (const [k, it] of items) {
       const on = cos[slot] === k, mine = owned(slot, k);
-      html += `<button class="hcard ${on ? 'on' : ''}" data-style="${slot}" data-c="${k}"><i>${it.icon}</i><b>${it.name}${it.color ? ' 🎨' : ''}</b>
+      const set = slot === 'skin' && it.hat ? `<s class="hset" title="Matches the ${HATS[it.hat].name} helmet">SET</s>` : '';
+      html += `<button class="hcard ${on ? 'on' : ''}" data-style="${slot}" data-c="${k}">${set}<i>${it.icon}</i><b>${it.name}${it.color ? ' 🎨' : ''}</b>
         <em class="${mine ? 'ok' : it.pass ? 'pass' : ''}">${on && mine ? '✓ Wearing' : mine ? 'Owned' : it.pass ? '🎟️ Pass' : money$(it.price)}</em></button>`;
     }
     html += '</div>';
-    if (!shop) html += (items.length ? '' : `<p class="gdesc empty">You don't own any ${slot === 'hat' ? 'helmet styles' : 'skins'} yet.</p>`) + toShop(slot === 'hat' ? 'helmets' : 'skins');
+    // the matching piece of a set: suit for the helmet you have on, or helmet for the suit
+    const other = slot === 'hat' ? 'skin' : 'hat', match = slot === 'hat' ? suitFor(cos.hat) : SKINS[cos.skin]?.hat;
+    if (match && cos[other] !== match && (shop || owned(other, match))) {
+      const M = ITEM_SLOTS[other][match];
+      html += `<button class="gbtn setbtn" data-style="${other}" data-c="${match}">${M.icon} Complete the set: ${M.name} ${other === 'hat' ? 'helmet' : 'suit'}${owned(other, match) ? '' : M.pass ? ' · 🎟️ Pass' : ` · ${money$(M.price)}`}</button>`;
+    }
+    if (!shop) html += (items.length ? '' : `<p class="gdesc empty">You don't own any ${slot === 'hat' ? 'helmet styles' : 'suits'} yet.</p>`) + toShop(slot === 'hat' ? 'helmets' : 'suits');
   } else {
     html += `<p class="gdesc">${shop ? 'Tap a colour to try it on.' : 'Your colours. Tap to use.'}</p>`;
     for (const [slot, S] of Object.entries(STYLE)) {
@@ -219,7 +226,7 @@ function renderStyle() {
         const on = cos[slot] === c;
         return `<button class="sw ${on ? 'on' : ''}" data-style="${slot}" data-c="${c}" style="background:${hex(c)}">${on ? '✓' : owned(slot, c) ? '' : '<small>$</small>'}</button>`;
       }).join('');
-      const note = slot === 'shirt' && cos.skin ? '<small>(your skin covers it)</small>' : shop ? `<small>${money$(S.price)} each</small>` : '';
+      const note = slot === 'shirt' && cos.skin ? '<small>(your suit covers it)</small>' : shop ? `<small>${money$(S.price)} each</small>` : '';
       html += `<div class="ssec"><div class="sth">${{ helmet: '⛑️', shirt: '🧥', paint: '🎨' }[slot]} ${S.label} ${note}</div>
         <div class="swatches"><button class="sw def ${cos[slot] == null ? 'on' : ''}" data-style="${slot}" data-c="default">Default</button>${sw}</div></div>`;
     }

@@ -194,6 +194,88 @@ function makeHat(kind, col = 0xff8c1a) {
   }
   return g;
 }
+// Suit pieces worn on the body (torso-local: shirt spans x ±0.25, y -0.29..0.34, z ±0.155, face towards +z, neck at y ~0.3,
+// delivery bag on the back from z -0.155 to -0.4). One per suit in SKINS (01-core.js).
+function makeSuitGear(kind) {
+  const g = new THREE.Group();
+  const add = (geo, c, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = mesh(geo, c, false); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); g.add(m); return m; };
+  const box = boxGeo, ball = (r) => new THREE.SphereGeometry(r, 8, 6);
+  const ring = (r, t, c, y) => add(new THREE.TorusGeometry(r, t, 6, 16), c, 0, y, 0, Math.PI / 2);
+  const belt = (c, buckle) => { add(box(0.52, 0.07, 0.33), c, 0, -0.23, 0); add(box(0.09, 0.075, 0.02), buckle, 0, -0.23, 0.168); };
+  const F = 0.16;                                                        // just in front of the shirt
+  switch (kind) {
+    case 'racer':                                                        // cycling jersey: blue and white chest bands, number on the back
+      add(box(0.506, 0.06, 0.316), 0x3a86ff, 0, 0.13, 0); add(box(0.506, 0.025, 0.316), 0xf4f4f4, 0, 0.075, 0);
+      add(box(0.04, 0.42, 0.01), 0x16161d, 0, -0.05, F);
+      break;
+    case 'biker':                                                        // leather jacket: shoulder armour, red race stripe, collar
+      for (const sd of [1, -1]) add(box(0.15, 0.07, 0.27), 0x2b2b30, sd * 0.2, 0.32, 0, 0, 0, -sd * 0.3);
+      add(box(0.06, 0.56, 0.01), 0xe63946, 0.09, 0.0, F); add(box(0.025, 0.56, 0.011), 0xf4f4f4, 0.135, 0.0, F);
+      add(box(0.22, 0.06, 0.04), 0x2b2b30, 0, 0.33, 0.12);
+      break;
+    case 'lederhosen':                                                   // green braces with a bar across, leather bib
+      for (const sd of [1, -1]) add(box(0.045, 0.6, 0.012), 0x2f6b3a, sd * 0.1, 0.03, F);
+      add(box(0.25, 0.05, 0.014), 0x2f6b3a, 0, 0.12, F + 0.004); add(ball(0.025), 0xf4f4f4, 0, 0.12, F + 0.015);
+      add(box(0.3, 0.13, 0.012), 0x7a4a24, 0, -0.21, F);
+      break;
+    case 'viking':                                                       // thick fur collar, leather belt with an iron buckle
+      ring(0.17, 0.07, 0xd9d2c5, 0.29); belt(0x3b2418, 0xa8adb3);
+      for (const sd of [1, -1]) add(ball(0.022), 0xa8adb3, sd * 0.17, -0.23, 0.16);
+      break;
+    case 'diver':                                                        // wetsuit: blue side stripes and zip, weight belt
+      for (const sd of [1, -1]) add(box(0.02, 0.6, 0.32), 0x1e88e5, sd * 0.25, 0, 0);
+      add(box(0.035, 0.5, 0.01), 0x1e88e5, 0, 0.03, F);
+      add(box(0.52, 0.06, 0.33), 0x16161d, 0, -0.24, 0);
+      for (const x of [-0.15, 0, 0.15]) add(box(0.07, 0.08, 0.03), 0xffd23f, x, -0.24, 0.17);
+      break;
+    case 'apron':                                                        // chef: white apron with a pocket, red neckerchief
+      add(box(0.38, 0.46, 0.015), 0xffffff, 0, -0.07, F + 0.005);
+      for (const sd of [1, -1]) add(box(0.03, 0.18, 0.012), 0xffffff, sd * 0.11, 0.22, F);
+      add(box(0.15, 0.08, 0.01), 0xe6e6e6, 0, -0.15, F + 0.016);
+      ring(0.085, 0.028, 0xe63946, 0.3);
+      break;
+    case 'cowboy':                                                       // leather vest, red bandana, big gold buckle
+      for (const sd of [1, -1]) add(box(0.17, 0.52, 0.014), 0x6e4420, sd * 0.15, 0.02, F);
+      add(new THREE.ConeGeometry(0.11, 0.14, 3), 0xe63946, 0, 0.23, F, Math.PI, 0, 0).scale.set(1, 1, 0.25);
+      ring(0.09, 0.025, 0xe63946, 0.3);
+      belt(0x3b2418, 0xffc83d);
+      break;
+    case 'pirate':                                                       // red coat panels, gold buttons, black belt
+      for (const sd of [1, -1]) {
+        add(box(0.13, 0.62, 0.016), 0xb5172a, sd * 0.19, -0.02, F);
+        for (const y of [0.16, 0.04, -0.08]) add(ball(0.02), 0xffc83d, sd * 0.1, y, F + 0.01);
+      }
+      belt(0x1d1d22, 0xffc83d);
+      break;
+    case 'party':                                                        // yellow bow tie and confetti dots
+      for (const sd of [1, -1]) add(new THREE.ConeGeometry(0.05, 0.09, 4), 0xffd23f, sd * 0.045, 0.27, F, 0, 0, sd * Math.PI / 2);
+      add(ball(0.024), 0xff9f1c, 0, 0.27, F + 0.01);
+      [[0.12, 0.12, 0x7ee081], [-0.14, 0.05, 0xffd23f], [0.06, -0.06, 0x3a86ff], [-0.08, -0.17, 0x7ee081], [0.16, -0.19, 0xffd23f], [-0.17, 0.2, 0x3a86ff]]
+        .forEach(([x, y, c], i) => add(box(0.035, 0.035, 0.01), c, x, y, F, 0, 0, i));
+      break;
+    case 'space':                                                        // spacesuit: chest control box, neck ring, mission patch
+      add(box(0.2, 0.13, 0.035), 0x8d99a6, 0, 0.08, F + 0.01);
+      [[-0.05, 0xe63946], [0, 0x7ee081], [0.05, 0x3a86ff]].forEach(([x, c]) => add(ball(0.016), c, x, 0.1, F + 0.03));
+      add(box(0.12, 0.02, 0.01), 0x1d2433, 0, 0.05, F + 0.03);
+      ring(0.13, 0.035, 0x8d99a6, 0.32);
+      add(box(0.08, 0.06, 0.01), 0x3a86ff, -0.17, 0.2, F - 0.005);
+      break;
+    case 'royal':                                                        // red cape with gold hem, ermine collar, gold medallion
+      add(box(0.6, 0.72, 0.025), 0xb5172a, 0, -0.05, -0.425, -0.08);
+      add(box(0.62, 0.045, 0.03), 0xffc83d, 0, -0.4, -0.4, -0.08);
+      ring(0.17, 0.07, 0xf7f3ea, 0.29);
+      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; add(ball(0.018), 0x1d1d22, Math.sin(a) * 0.17, 0.33, Math.cos(a) * 0.17); }
+      for (const sd of [1, -1]) add(box(0.015, 0.16, 0.01), 0xffc83d, sd * 0.06, 0.18, F, 0, 0, sd * 0.45);
+      add(new THREE.CylinderGeometry(0.045, 0.045, 0.015, 14), 0xffc83d, 0, 0.09, F + 0.01, Math.PI / 2);
+      break;
+    case 'scarf':                                                        // arctic: striped red scarf with a hanging end
+      ring(0.11, 0.045, 0xd62828, 0.3);
+      add(box(0.075, 0.24, 0.03), 0xd62828, 0.08, 0.16, F + 0.01, 0, 0, 0.15);
+      add(box(0.077, 0.03, 0.032), 0xf4f4f4, 0.07, 0.1, F + 0.01, 0, 0, 0.15);
+      break;
+  }
+  return g;
+}
 function makeRiderParts(pc) {
   if (MODELS.rider) {
     const m = cloneModel('rider', { Shirt: pc.shirt, Helmet: pc.helmet, ...(pc.extra || {}) });
@@ -208,6 +290,7 @@ function makeRiderParts(pc) {
       parts.head.traverse(o => { if (o.isMesh && HELMET_MATS.has(o.material.name)) o.visible = false; });
       parts.head.add(makeHat(pc.hat, pc.helmet));
     }
+    if (pc.gear && !pc.ped) parts.torso.add(makeSuitGear(pc.gear));     // a suit's 3D pieces (apron, cape, vest...)
     return parts;
   }
   const skin = 0xf1c27d;
@@ -221,6 +304,7 @@ function makeRiderParts(pc) {
   const armL = mesh(boxGeo(0.14, 0.26, 0.14), pc.shirt), armR = mesh(boxGeo(0.14, 0.26, 0.14), pc.shirt);
   const foreL = mesh(boxGeo(0.12, 0.26, 0.12), skin), foreR = mesh(boxGeo(0.12, 0.26, 0.12), skin);
   const legL = mesh(boxGeo(0.17, 0.64, 0.17), 0x264653), legR = mesh(boxGeo(0.17, 0.64, 0.17), 0x264653);
+  if (pc.gear && !pc.ped) torso.add(makeSuitGear(pc.gear));
   return { torso, head, armL, armR, foreL, foreR, legL, legR };
 }
 // Arm joints: shoulder -> (UPPER) -> elbow -> (FORE) -> hand. Angles are rotations about x (negative = forward).

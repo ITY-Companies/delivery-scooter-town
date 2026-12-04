@@ -141,7 +141,7 @@ function lookFor(idx) {                                                  // play
   if (idx !== 0) return base;
   const skin = SKINS[save.cos.skin]?.look;                              // a skin recolours the whole outfit (its jacket wins)
   return { ...base, helmet: save.cos.helmet ?? base.helmet, shirt: skin?.Shirt ?? save.cos.shirt ?? base.shirt,
-    hat: HATS[save.cos.hat] ? save.cos.hat : null, extra: skin ? { ...skin } : undefined };
+    hat: HATS[save.cos.hat] ? save.cos.hat : null, extra: skin ? { ...skin } : undefined, gear: SKINS[save.cos.skin]?.gear };
 }
 function ensureDaily() {                                                // pick today's 3 challenges (seeded by the date)
   const day = dayKey();
@@ -186,19 +186,30 @@ const HATS = {
   beanie: { name: 'Ski Beanie', icon: '🧶', price: 0, pass: true },     // pass: only from the Battle Pass
 };
 // Skins: full outfits. look = colours for the rider model's materials (Shirt, Pants, Shoe, Bag, Skin...).
+// Suits: hat = the helmet style it matches (a set), gear = 3D pieces on the body (makeSuitGear in 05-meshes.js).
 const SKINS = {
+  racer: { name: 'Racer', icon: '🚴', price: 140, hat: 'cyclist', gear: 'racer', look: { Shirt: 0xffd23f, Pants: 0x16161d, Shoe: 0xf4f4f4, Sock: 0xf4f4f4, Bag: 0x3a86ff } },
+  biker: { name: 'Biker', icon: '🏍️', price: 200, hat: 'moto', gear: 'biker', look: { Shirt: 0x1d1d22, Pants: 0x2b2d42, Shoe: 0x1d1d22, Sock: 0x1d1d22, Bag: 0x3a3a44 } },
+  lederhosen: { name: 'Lederhosen', icon: '🥨', price: 180, hat: 'bavarian', gear: 'lederhosen', look: { Shirt: 0xf4f4f4, Pants: 0x7a4a24, Shoe: 0x5a3a1e, Sock: 0xf4f4f4, Bag: 0x2f6b3a } },
+  viking: { name: 'Viking', icon: '🪓', price: 240, hat: 'viking', gear: 'viking', look: { Shirt: 0x8b5a2b, Pants: 0x4a3b2a, Shoe: 0x3b2418, Sock: 0x6e4420, Bag: 0x5c4033 } },
+  diver: { name: 'Diver', icon: '🤿', price: 220, hat: 'scuba', gear: 'diver', look: { Shirt: 0x16161d, Pants: 0x16161d, Shoe: 0x1e88e5, Sock: 0x16161d, Bag: 0xffd23f } },
+  chef: { name: 'Chef', icon: '🧑‍🍳', price: 150, hat: 'chef', gear: 'apron', look: { Shirt: 0xf4f4f4, Pants: 0x3a3a44, Shoe: 0x1d1d22, Bag: 0xe63946 } },
+  cowboy: { name: 'Cowboy', icon: '🤠', price: 190, hat: 'cowboy', gear: 'cowboy', look: { Shirt: 0xc0392b, Pants: 0x2f4b7c, Shoe: 0x6e4420, Sock: 0x6e4420, Bag: 0x8b5a2b } },
+  pirate: { name: 'Pirate', icon: '🏴‍☠️', price: 230, hat: 'pirate', gear: 'pirate', look: { Shirt: 0xf4f4f4, Pants: 0x1d1d22, Shoe: 0x1d1d22, Sock: 0x1d1d22, Bag: 0x6e4420 } },
+  party: { name: 'Party', icon: '🥳', price: 110, hat: 'party', gear: 'party', look: { Shirt: 0xff4fa3, Pants: 0x9b5de5, Shoe: 0xffd23f, Sock: 0x7ee081, Bag: 0x3a86ff } },
+  space: { name: 'Spacesuit', icon: '🚀', price: 260, hat: 'astronaut', gear: 'space', look: { Shirt: 0xeef1f5, Pants: 0xdfe4ea, Shoe: 0x8d99a6, Sock: 0xdfe4ea, Bag: 0xff8c1a } },
+  royal: { name: 'Royal', icon: '👑', price: 550, hat: 'crown', gear: 'royal', look: { Shirt: 0x6a1b9a, Pants: 0xf4f4f4, Shoe: 0x1d1d22, Sock: 0xf4f4f4, Bag: 0xffc83d } },
+  arctic: { name: 'Arctic', icon: '🐧', price: 0, pass: true, hat: 'beanie', gear: 'scarf', look: { Shirt: 0xe8f4ff, Pants: 0x3a86ff, Shoe: 0xffffff, Sock: 0xe8f4ff, Bag: 0x3a86ff } },
   ninja: { name: 'Ninja', icon: '🥷', price: 180, look: { Shirt: 0x1f1f28, Pants: 0x1f1f28, Shoe: 0x0f0f14, Sock: 0x0f0f14, Bag: 0x8a1325 } },
-  chef: { name: 'Chef', icon: '🧑‍🍳', price: 150, look: { Shirt: 0xf4f4f4, Pants: 0x3a3a44, Shoe: 0x1d1d22, Bag: 0xe63946 } },
-  space: { name: 'Spacesuit', icon: '🚀', price: 260, look: { Shirt: 0xeef1f5, Pants: 0xdfe4ea, Shoe: 0x8d99a6, Sock: 0xdfe4ea, Bag: 0xff8c1a } },
   zombie: { name: 'Zombie', icon: '🧟', price: 220, look: { Skin: 0x93b872, Shirt: 0x5b6b4a, Pants: 0x4a3b2a, Shoe: 0x2b2420, Bag: 0x3f4a33 } },
   alien: { name: 'Alien', icon: '👽', price: 260, look: { Skin: 0x7ee081, Shirt: 0x6a4c93, Pants: 0x2b2d42, Shoe: 0xc77dff, Bag: 0x2b2d42 } },
   robot: { name: 'Robot', icon: '🤖', price: 300, look: { Skin: 0xb8c2cc, Shirt: 0x8d99a6, Pants: 0x5c6773, Shoe: 0x3a4250, Sock: 0x5c6773, Bag: 0x3a86ff } },
   clown: { name: 'Clown', icon: '🤡', price: 200, look: { Shirt: 0xff4fa3, Pants: 0x3a86ff, Shoe: 0xe63946, Sock: 0xffd23f, Bag: 0x7ee081 } },
   tiger: { name: 'Tiger', icon: '🐯', price: 240, look: { Shirt: 0xff8c1a, Pants: 0x1d1d22, Shoe: 0xf4f4f4, Bag: 0x1d1d22 } },
   neon: { name: 'Neon', icon: '⚡', price: 320, look: { Shirt: 0x39ff14, Pants: 0x16161d, Shoe: 0xff2bd6, Sock: 0x39ff14, Bag: 0xff2bd6 } },
-  arctic: { name: 'Arctic', icon: '🐧', price: 0, pass: true, look: { Shirt: 0xe8f4ff, Pants: 0x3a86ff, Shoe: 0xffffff, Sock: 0xe8f4ff, Bag: 0x3a86ff } },
   gold: { name: 'Golden', icon: '🏆', price: 600, look: { Shirt: 0xffc83d, Pants: 0xd4a017, Shoe: 0xffd700, Sock: 0xffd700, Bag: 0xb8860b } },
 };
+const suitFor = hat => Object.keys(SKINS).find(k => SKINS[k].hat === hat);   // the suit that matches a helmet style
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* storage blocked */ } }
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 function yesterdayKey() { const d = new Date(); d.setDate(d.getDate() - 1); return dayKey(d); }

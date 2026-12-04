@@ -708,3 +708,8 @@ body.showroom #eventBanner { top: 60px; }   /* (purchase messages below the Shop
 
 /* main menu: the ride name sits at the top centre */
 .mride { top: 12px; bottom: auto; transform: translateX(-50%); white-space: nowrap; }
+
+/* suits: the helmet a suit matches, and the "complete the set" button */
+.hcard { position: relative; }
+.hset { position: absolute; top: 3px; right: 4px; text-decoration: none; font-size: 8.5px; font-weight: 700; color: #ffd23f; background: rgba(255,210,63,.25); border-radius: 999px; padding: 0 4px; line-height: 18px; }
+.gbtn.setbtn { width: 100%; margin-top: 8px; background: linear-gradient(180deg, #ffd23f, #ff9f1c); color: #1d2433; font-size: 13px; }

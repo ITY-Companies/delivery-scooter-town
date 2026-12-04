@@ -44,7 +44,7 @@ function passRewardInfo(r) {
   if (r.map) { const m = MAPS.find(x => x.pass === r.map); return { icon: m.icon, name: `${m.name} map` }; }
   const [slot, k] = r.cos.split(':');
   if (slot === 'hat') return { icon: HATS[k].icon, name: HATS[k].name, excl: HATS[k].pass };
-  if (slot === 'skin') return { icon: SKINS[k].icon, name: `${SKINS[k].name} skin`, excl: SKINS[k].pass };
+  if (slot === 'skin') return { icon: SKINS[k].icon, name: `${SKINS[k].name} suit`, excl: SKINS[k].pass };
   const hex = '#' + (+k).toString(16).padStart(6, '0');
   return { icon: `<span class="bpsw" style="background:${hex}"></span>`, name: `${STYLE[slot].label} colour` };
 }

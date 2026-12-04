@@ -23,9 +23,9 @@ The game is a static website: no server code and no build step. Upload the folde
 - **Main menu (lobby):** your rider is parked on your current ride in front of your house, in the middle of the screen. Around it: your money and streak (top right), Shop, Garage, Records and Help buttons (left), today's deliveries and the 3 daily missions (right), and a big PLAY button (bottom right) with the 🗺️ Map button beside it. Rides and styles you pick in the Garage show on the parked rider straight away.
 - **Always a phone screen:** the game is always laid out as a landscape phone (390 units tall, 16:9 to 19.5:9 wide) and scaled to fit any screen, with dark bars at the edges if the shape doesn't match. On a computer it looks the same as on a phone, just bigger. The numbers are at the top of `src/03-scene.js` (`APP_H`, `APP_MIN_ASPECT`, `APP_MAX_ASPECT`).
 - **🛒 Shop** (lobby tile, pause menu, or 🛒 / **B** in the game): where you BUY. Tabs: Rides, Style (try on, then buy), Upgrades, Maps (new maps + City districts).
-- **🏍️ Garage** (lobby tile, pause menu): only what you OWN. My rides (pick your ride for each map) and My style (wear your helmets, skins and colours).
+- **🏍️ Garage** (lobby tile, pause menu): only what you OWN. My rides (pick your ride for each map) and My style (wear your helmets, suits and colours).
 - **🗺️ Map** (next to PLAY, or pause menu): pick the map you ride on. Maps you don't own link to Shop › Maps. Future maps are listed in `MAPS` (`18-garage.js`) and can be marked as a Battle Pass reward or a Shop exclusive (`soon: 'pass'` / `'shop'`).
-- **Style** (in the Shop and the Garage): three tabs. **Helmets** (Cyclist, Motorcycle, Bavarian, Viking, Scuba, Chef, Cowboy, Pirate, Party, Astronaut, Royal), **Skins** (full outfits like Ninja, Zombie, Robot, Golden) and **Colours** (helmet, jacket, ride paint). Tap anything to try it on your rider. Items you own are worn straight away; new ones show a Buy button. Leaving without buying puts your old look back. To add a helmet: add it to `HATS` in `01-core.js` and draw it in `makeHat()` in `05-meshes.js`. To add a skin: add colours to `SKINS` in `01-core.js`.
+- **Style** (in the Shop and the Garage): three tabs. **Helmets** (Cyclist, Motorcycle, Bavarian, Viking, Scuba, Chef, Cowboy, Pirate, Party, Astronaut, Royal), **Suits** (full outfits: a matching suit for every helmet, such as Viking with a fur collar, Chef with an apron, Royal with a cape, plus Ninja, Zombie, Robot, Golden). A suit with a helmet badge is part of a set, and a **Complete the set** button puts on the other half and **Colours** (helmet, jacket, ride paint). Tap anything to try it on your rider. Items you own are worn straight away; new ones show a Buy button. Leaving without buying puts your old look back. To add a helmet: add it to `HATS` in `01-core.js` and draw it in `makeHat()` in `05-meshes.js`. To add a suit: add colours to `SKINS` in `01-core.js` (`hat:` links it to a helmet, `gear:` names its 3D pieces drawn in `makeSuitGear()` in `05-meshes.js`).
 - **Every other window** (Tasks, Snack bag, Settings, Records, Help, Pause) uses the same dark game look as the lobby.
 - **Pause:** press **Esc** or tap **⏸** in the top bar. The game also pauses by itself when you switch apps or tabs. From the pause menu: Resume, How to play, Settings, or **Save and quit to menu** (tap twice; money, rides, upgrades and records are kept, orders in progress are dropped).
 
@@ -57,7 +57,7 @@ The first town is the beginner town. Once you've saved up, buy the **Dune Town**
 
 - Earn pass XP by playing: **+20 per delivery, +10 per star, +60 per daily mission**. Every 150 XP is a tier (20 tiers).
 - Each tier has a **free** reward and a **👑 Gold** reward. The Gold Pass costs $2,500 of in-game money, bought once from the pass screen.
-- Rewards: money, hats, skins and colours. The **Ski Beanie** and **Arctic** skin are pass-only, and tier 20 Gold unlocks the **🏔️ Snow Peak** map (playable when that map ships).
+- Rewards: money, hats, skins and colours. The **Ski Beanie** and **Arctic** suit are pass-only, and tier 20 Gold unlocks the **🏔️ Snow Peak** map (playable when that map ships).
 - Something you already own pays out half its Shop price instead.
 - Open it from the **Pass** tile on the main menu or **🎟️ Pass** in the pause menu. A red number shows rewards waiting to be claimed.
 - Code: `src/18b-battle-pass.js`; saved in `save.bp`.
@@ -68,7 +68,7 @@ The first town is the beginner town. Once you've saved up, buy the **Dune Town**
 - **Special orders** (after your first 3 deliveries): 🎂 fragile cake (smashes if it falls off), 🍜 hot soup (spills when your stack tilts, less pay the more you spill), 🍕 giant pizza (one huge wobbly box that catches the wind), ⭐ VIP rush (tight deadline, big pay).
 - **🏆 Daily challenges:** 3 new ones every day in 📋 Tasks (e.g. three-star deliveries, combos, big air with boxes, ragdoll flights) with cash rewards.
 - **🤸 Ragdoll flights:** after a crash you see how far you flew. Big wipeouts get extra slow motion, and your longest flight is saved. Your records are listed at the top of ⚙️ Settings.
-- **🎨 Style:** in the 🛒 Shop, buy helmet styles, skins, and helmet, jacket and ride-paint colours for Player 1. Buy once and switch any time.
+- **🎨 Style:** in the 🛒 Shop, buy helmet styles, suits, and helmet, jacket and ride-paint colours for Player 1. Buy once and switch any time.
 - **First time playing?** A short guided tutorial walks you through your first delivery (Skip any time). Gas starts to matter after your 2nd delivery, hunger and energy after your 4th. ⚙️ Settings → Gameplay can make them Relaxed (half as fast, you never pass out) or turn them Off.
 
 ## Life on the job
