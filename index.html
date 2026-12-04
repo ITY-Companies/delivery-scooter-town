@@ -21,45 +21,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
 <!-- RELEASE VERSION: when you publish an update, change ?v= here AND on src/boot.js at the bottom (players then get fresh files) -->
-<link rel="stylesheet" href="style.css?v=1.8.1">
+<link rel="stylesheet" href="style.css?v=1.8.2">
 </head>
 <body>
 <div id="loader" role="status" aria-live="polite">
-  <div class="ldsky"><i class="ldsun"></i><i class="ldcloud c1"></i><i class="ldcloud c2"></i><i class="ldcloud c3"></i></div>
-  <div class="ldcity"></div>
-  <div class="ldroad"><i class="lddash"></i></div>
   <div class="ldtitle"><span class="l1">📦 Deliver it all!</span><span class="l2">Stack <i>&amp;</i> Dash</span></div>
-  <svg class="ldbike" viewBox="0 0 240 200" aria-hidden="true">
-    <g class="ldwind"><path d="M2 92h34M10 112h26M0 132h30"/></g>
-    <g class="ldride">
-      <!-- box stack on the rack: wobbles, the rider leans against it -->
-      <g class="ldstack">
-        <g class="ldb b1"><rect x="28" y="104" width="50" height="24" rx="3"/><path d="M53 104v24"/></g>
-        <g class="ldb b2"><rect x="31" y="80" width="46" height="24" rx="3"/><path d="M54 80v24"/></g>
-        <g class="ldb b3"><rect x="27" y="56" width="48" height="24" rx="3"/><path d="M51 56v24"/></g>
-        <g class="ldb b4"><rect x="33" y="33" width="42" height="23" rx="3"/><path d="M54 33v23"/></g>
-      </g>
-      <!-- the motorcycle -->
-      <path class="ldexh" d="M70 150h48l6 6H66z"/>
-      <path class="ldframe" d="M28 128h56l14 12h44l26-28-6-6-30 26h-28l-18-14H34z"/>
-      <path class="ldtank" d="M104 118c8-12 34-12 42-2l-6 14h-32z"/>
-      <path class="ldseat" d="M76 120c6-6 26-6 32 0l-2 6H78z"/>
-      <path class="ldfork" d="M174 96l-14 70"/>
-      <path class="ldhb" d="M166 96h20"/>
-      <circle class="ldlamp" cx="186" cy="114" r="7"/>
-      <g class="ldwheel" style="transform-origin:58px 166px"><circle cx="58" cy="166" r="26"/><path d="M58 142v48M34 166h48M41 149l34 34M75 149l-34 34"/></g>
-      <g class="ldwheel" style="transform-origin:170px 166px"><circle cx="170" cy="166" r="26"/><path d="M170 142v48M146 166h48M153 149l34 34M187 149l-34 34"/></g>
-      <!-- the rider -->
-      <g class="ldrider">
-        <path class="ldleg" d="M98 116l22 12 -4 22"/>
-        <path class="ldbody" d="M88 118l22-44 18 6-16 42z"/>
-        <path class="ldarm" d="M118 82l26 14 22 0"/>
-        <circle class="ldhead" cx="124" cy="62" r="15"/>
-        <path class="ldhelm" d="M108 62a16 16 0 0 1 32-4l-2 6H110z"/>
-        <path class="ldvisor" d="M128 60h12l-1 6h-11z"/>
-      </g>
-    </g>
-  </svg>
   <div class="ldtap">👆 <span class="touchonly">Tap</span><span class="keysonly">Click</span> to bump the stack!</div>
   <div class="ldbottom">
     <div class="ldbar"><i id="ldBar"></i></div>
@@ -378,6 +344,6 @@ window.DST_LOAD = (function () {
   addEventListener('unhandledrejection', function (e) { if (!ready) fail(e.reason && e.reason.message || e.reason); });
   return { progress: progress, done: done, fail: fail };
 })();</script>
-<script type="module" src="src/boot.js?v=1.8.1" onerror="DST_LOAD.fail('Could not download the game code')"></script>
+<script type="module" src="src/boot.js?v=1.8.2" onerror="DST_LOAD.fail('Could not download the game code')"></script>
 </body>
 </html>
