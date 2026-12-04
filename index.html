@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
 <!-- RELEASE VERSION: when you publish an update, change ?v= here AND on src/boot.js at the bottom (players then get fresh files) -->
-<link rel="stylesheet" href="style.css?v=1.8.5">
+<link rel="stylesheet" href="style.css?v=1.8.6">
 </head>
 <body>
 <div id="loader" role="status" aria-live="polite">
@@ -177,6 +177,7 @@
       <section class="setsec hidden" data-sec="gfx">
         <div class="setrow"><label>✨ Quality<small>Lower = smoother</small></label><div class="seg" data-seg="quality"><button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high">High</button></div></div>
         <div class="setrow"><label>🌗 Shadows</label><div class="seg" data-seg="shadows"><button data-v="false">Off</button><button data-v="true">On</button></div></div>
+        <div class="setrow"><label>⚡ Auto smooth<small>Softens the picture a bit if your device starts to lag</small></label><div class="seg" data-seg="autoSmooth"><button data-v="false">Off</button><button data-v="true">On</button></div></div>
         <div class="setrow"><label>🔍 Resolution<small>Sharpness of the picture</small></label><input type="range" min="50" max="100" step="5" data-set="resScale"><span class="val"></span></div>
         <div class="setrow"><label>🔭 View distance</label><div class="seg" data-seg="viewDist"><button data-v="near">Near</button><button data-v="normal">Normal</button><button data-v="far">Far</button></div></div>
         <div class="setrow"><label>📈 Show FPS</label><div class="seg" data-seg="fps"><button data-v="false">Off</button><button data-v="true">On</button></div></div>
@@ -344,6 +345,6 @@ window.DST_LOAD = (function () {
   addEventListener('unhandledrejection', function (e) { if (!ready) fail(e.reason && e.reason.message || e.reason); });
   return { progress: progress, done: done, fail: fail };
 })();</script>
-<script type="module" src="src/boot.js?v=1.8.5" onerror="DST_LOAD.fail('Could not download the game code')"></script>
+<script type="module" src="src/boot.js?v=1.8.6" onerror="DST_LOAD.fail('Could not download the game code')"></script>
 </body>
 </html>

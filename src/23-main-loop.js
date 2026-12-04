@@ -27,7 +27,7 @@ function update(dt) {
     const inside = players.some(p => { const f = p.focus(); return f.x > r.x0 - 0.5 && f.x < r.x1 + 0.5 && f.z > r.z0 - 0.5 && f.z < r.z1 + 0.5 && (p.state === 'foot' || p.crashFrom === 'foot'); });
     for (const m of r.meshes) m.visible = !inside;
   }
-  world.step(1 / 60, dt, 4);
+  if (dynObjs.length) world.step(1 / 60, dt, 4);                       // nothing loose (boxes, ragdolls, wrecks): no physics to do
   for (const d of dynObjs) { d.obj.position.copy(d.body.position); d.obj.quaternion.copy(d.body.quaternion); }
   updateFallen(dt);
   updateOrders(dt);
@@ -78,11 +78,17 @@ function frame(now) {
   const realDt = (now - last) / 1000;
   let dt = Math.min(0.033, realDt); last = now;
   updateFps(realDt);
+  frameBudget(realDt);                                                   // slow device? render a little softer (below)
   if (started && gamePaused()) muteEngines();                          // paused: engines go quiet
   if (started && !gamePaused()) {
-    if (slowmo > 0) { const k = slowmo / slowmoLen; slowmo -= dt; dt *= 1 - 0.55 * k * k; }   // starts at 45% speed, eases back to 100%
-    update(dt);
-  } else if (!started) { updateTraffic(dt); world.step(1 / 60, dt, 2); }
+    // a slow frame is played as 2-3 small steps, so the game keeps real speed instead of turning to slow motion below 30 FPS
+    const span = Math.min(realDt, 0.1), steps = Math.max(1, Math.ceil(span / 0.034));
+    for (let i = 0; i < steps; i++) {
+      let d = steps > 1 ? span / steps : dt;
+      if (slowmo > 0) { const k = slowmo / slowmoLen; slowmo -= d; d *= 1 - 0.55 * k * k; }   // starts at 45% speed, eases back to 100%
+      update(d);
+    }
+  } else if (!started) { updateTraffic(dt); if (dynObjs.length) world.step(1 / 60, dt, 2); }
   if (started) onlineFrame(Math.min(0.05, realDt));                     // 🌐 friends keep moving (also while paused)
   render();
 }

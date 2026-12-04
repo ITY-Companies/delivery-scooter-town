@@ -215,6 +215,9 @@ function updatePeds(dt) {
     }
     const f = players.map(p => p.focus());
     if (!f.some(q => d2(q.x, q.z, pd.x, pd.z) < 150 * 150)) { placePed(pd); continue; }     // recycle far-away strollers
+    // only townsfolk near a player cast a shadow (far ones are a few pixels tall; their shadows were the busiest part of the shadow pass)
+    const shade = f.some(q => d2(q.x, q.z, pd.x, pd.z) < 40 * 40);
+    if (pd.shade !== shade) { pd.shade = shade; pd.w.root.traverse(o => { if (o.isMesh) o.castShadow = shade; }); }
     // pause for someone walking right in front of them
     const r0 = ringAt(pd.u), fx = r0.dx * pd.dir, fz = r0.dz * pd.dir;
     let blocked = false;

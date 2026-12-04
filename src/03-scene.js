@@ -159,6 +159,19 @@ function placeModel(name, x, y, z, rotY = 0, recolor = {}, parent = null) {
   lotBatches.get(k).add(m);
   return m;
 }
+// Plain coloured materials (walls, trims, doors, roofs... every recolour is its own material) share one material per lot:
+// their colour moves into the vertices, which Lambert multiplies in exactly like the material colour, so it looks the same
+// with far fewer draw calls. Glowing (night windows, lamps), see-through and textured materials stay as they are.
+const KEEP_MAT = new Set(['LampGlow', 'WindowLit', 'Window']), sharedMats = new Map();
+function sharedMatFor(m) {
+  if (!m.isMeshLambertMaterial || KEEP_MAT.has(m.name) || m.transparent || m.vertexColors || m.map || m.alphaTest) return null;
+  const key = `${m.emissive.getHex()}|${m.emissiveIntensity}|${m.side}|${m.flatShading}`;
+  if (!sharedMats.has(key)) {
+    const s = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, emissive: m.emissive, emissiveIntensity: m.emissiveIntensity, side: m.side, flatShading: m.flatShading });
+    s.name = 'TownShared'; sharedMats.set(key, s);
+  }
+  return sharedMats.get(key);
+}
 function bakeBatches() {
   for (const g of lotBatches.values()) {
     g.updateMatrixWorld(true);
@@ -168,8 +181,15 @@ function bakeBatches() {
       const geo = o.geometry.clone().applyMatrix4(o.matrixWorld);
       for (const a of Object.keys(geo.attributes)) if (a !== 'position' && a !== 'normal') geo.deleteAttribute(a);
       if (!geo.index) geo.setIndex([...Array(geo.attributes.position.count).keys()]);
-      if (!byMat.has(o.material)) byMat.set(o.material, []);
-      byMat.get(o.material).push(geo);
+      let m = o.material;
+      const shared = sharedMatFor(m);
+      if (shared) {                                                       // bake the colour (linear, as the shader uses it) into the vertices
+        const n = geo.attributes.position.count, c = new Float32Array(n * 3), { r, g: gg, b } = m.color;
+        for (let i = 0; i < n; i++) { c[i * 3] = r; c[i * 3 + 1] = gg; c[i * 3 + 2] = b; }
+        geo.setAttribute('color', new THREE.BufferAttribute(c, 3)); m = shared;
+      }
+      if (!byMat.has(m)) byMat.set(m, []);
+      byMat.get(m).push(geo);
     });
     for (const [m, geos] of byMat) {
       const merged = new THREE.Mesh(mergeGeometries(geos), m);
@@ -177,6 +197,36 @@ function bakeBatches() {
     }
   }
   lotBatches.clear();
+}
+// The flat ground pieces (roads, sidewalks, lot floors, potholes, far dunes...) are hundreds of separate meshes that never
+// move and cast no shadow. Merge them per 48 m square by material: same look, a few draw calls instead of hundreds.
+function bakeGround() {
+  const chunks = new Map(), drop = [];
+  for (const o of scene.children) {
+    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.children.length || o.castShadow || !o.visible) continue;
+    const m = o.material;
+    if (Array.isArray(m) || m.transparent || !m.isMeshLambertMaterial || m.name === 'TownShared') continue;
+    o.updateMatrixWorld();
+    const k = `${Math.floor(o.position.x / 48)},${Math.floor(o.position.z / 48)}`;
+    if (!chunks.has(k)) chunks.set(k, new Map());
+    const byMat = chunks.get(k); if (!byMat.has(m)) byMat.set(m, []);
+    byMat.get(m).push(o);
+  }
+  for (const byMat of chunks.values()) for (const [m, list] of byMat) {
+    if (list.length < 2) continue;
+    const keep = m.map ? ['position', 'normal', 'uv'] : ['position', 'normal'];
+    if (list.some(o => keep.some(a => !o.geometry.attributes[a]))) continue;   // odd one out: leave the lot alone
+    const geos = list.map(o => {
+      const geo = o.geometry.clone().applyMatrix4(o.matrixWorld);
+      for (const a of Object.keys(geo.attributes)) if (!keep.includes(a)) geo.deleteAttribute(a);
+      if (!geo.index) geo.setIndex([...Array(geo.attributes.position.count).keys()]);
+      return geo;
+    });
+    const merged = new THREE.Mesh(mergeGeometries(geos), m);
+    merged.receiveShadow = list.some(o => o.receiveShadow); merged.castShadow = false; merged.renderOrder = list[0].renderOrder;
+    scene.add(merged); drop.push(...list);
+  }
+  for (const o of drop) o.removeFromParent();
 }
 // instanced props (trees, lamps, benches...): one InstancedMesh per material part
 function instanceModel(name, list) {   // list: [x, y, z, scale, rotY]
@@ -198,7 +248,59 @@ function instanceModel(name, list) {   // list: [x, y, z, scale, rotY]
 
 // ---------- physics ----------
 const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -22, 0) });
-world.broadphase = new CANNON.SAPBroadphase(world);
+// Broadphase made for a town: ~1,600 walls that never move and only a handful of things that do (fallen boxes, ragdolls,
+// wrecks, cars). A general sweep compared every wall with its neighbours every step (~80% of the physics time, even with
+// nothing moving), so the walls go in a grid once and each step only checks the moving things against the cells they're in.
+// Same pairs, same bounding-sphere test as before, so collisions behave exactly the same.
+class TownBroadphase extends CANNON.Broadphase {
+  constructor(w) {
+    super(); this.cell = 8; this.grid = new Map(); this.wide = []; this.movers = []; this.changed = true; this.mark = 1;   // (cannon sets .dirty every step; .changed is ours)
+    w.addEventListener('addBody', () => { this.changed = true; });
+    w.addEventListener('removeBody', () => { this.changed = true; });
+  }
+  rebuild(w) {
+    const C = this.cell; this.grid.clear(); this.wide.length = 0; this.movers.length = 0;
+    for (const b of w.bodies) {
+      if (b.type !== CANNON.Body.STATIC) { this.movers.push(b); continue; }
+      b.updateAABB();
+      const lo = b.aabb.lowerBound, hi = b.aabb.upperBound;
+      const x0 = Math.floor(lo.x / C), x1 = Math.floor(hi.x / C), z0 = Math.floor(lo.z / C), z1 = Math.floor(hi.z / C);
+      if (!Number.isFinite(x0 + x1 + z0 + z1) || (x1 - x0 + 1) * (z1 - z0 + 1) > 64) { this.wide.push(b); continue; }   // ground plane, dunes, long walls
+      for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) {
+        const k = x * 100003 + z; let cellList = this.grid.get(k);
+        if (!cellList) this.grid.set(k, cellList = []);
+        cellList.push(b);
+      }
+    }
+    this.changed = false;
+  }
+  collisionPairs(w, p1, p2) {
+    if (this.changed) this.rebuild(w);
+    const M = this.movers, n = M.length, C = this.cell, DYN = CANNON.Body.DYNAMIC;
+    for (let i = 0; i < n; i++) {
+      const a = M[i];
+      for (let j = i + 1; j < n; j++) if (this.needBroadphaseCollision(a, M[j])) this.intersectionTest(a, M[j], p1, p2);
+      if (a.type !== DYN || a.sleepState === CANNON.Body.SLEEPING) continue;   // only awake moving things can touch a wall
+      for (const s of this.wide) if (this.needBroadphaseCollision(a, s)) this.intersectionTest(a, s, p1, p2);
+      if (a.aabbNeedsUpdate) a.updateAABB();
+      const lo = a.aabb.lowerBound, hi = a.aabb.upperBound, mark = ++this.mark;
+      const x0 = Math.floor(lo.x / C), x1 = Math.floor(hi.x / C), z0 = Math.floor(lo.z / C), z1 = Math.floor(hi.z / C);
+      if (x1 - x0 > 8 || z1 - z0 > 8) { for (const cl of this.grid.values()) for (const s of cl) this.test(a, s, mark, p1, p2); continue; }
+      for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) {
+        const cl = this.grid.get(x * 100003 + z); if (cl) for (const s of cl) this.test(a, s, mark, p1, p2);
+      }
+    }
+  }
+  test(a, s, mark, p1, p2) {                                             // each wall once per moving body, even if it spans several cells
+    if (s._bpMark === mark) return; s._bpMark = mark;
+    if (this.needBroadphaseCollision(a, s)) this.intersectionTest(a, s, p1, p2);
+  }
+  aabbQuery(w, aabb, result = []) {                                      // (raycasts) everything whose box overlaps
+    for (const b of w.bodies) { if (b.aabbNeedsUpdate) b.updateAABB(); if (b.aabb.overlaps(aabb)) result.push(b); }
+    return result;
+  }
+}
+world.broadphase = new TownBroadphase(world);
 world.allowSleep = true;
 world.defaultContactMaterial.friction = 0.45;
 world.defaultContactMaterial.restitution = 0.15;

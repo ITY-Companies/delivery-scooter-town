@@ -276,6 +276,30 @@ function makeSuitGear(kind) {
   }
   return g;
 }
+// Townsfolk never change colour, so each body part's little meshes (one per colour: shirt, skin, shoes...) become one
+// vertex-coloured mesh: same look, ~5x fewer draw calls per person (they're the busiest thing in the shadow pass).
+function mergePartMeshes(part) {
+  part.updateMatrixWorld(true);
+  const inv = part.matrixWorld.clone().invert(), byMat = new Map(), drop = [], rel = new THREE.Matrix4();
+  part.traverse(o => {
+    if (!o.isMesh || o === part || o.children.length) return;
+    let shown = true; for (let q = o; q && q !== part; q = q.parent) if (!q.visible) shown = false;
+    const shared = sharedMatFor(o.material);
+    if (!shared && shown) return;                                        // glowing / see-through bits stay as they are
+    drop.push(o); if (!shown) return;                                    // hidden ones (e.g. a helmet under a hat) just go
+    const geo = o.geometry.clone().applyMatrix4(rel.multiplyMatrices(inv, o.matrixWorld));
+    for (const a of Object.keys(geo.attributes)) if (a !== 'position' && a !== 'normal') geo.deleteAttribute(a);
+    if (!geo.index) geo.setIndex([...Array(geo.attributes.position.count).keys()]);
+    const n = geo.attributes.position.count, c = new Float32Array(n * 3), { r, g, b } = o.material.color;
+    for (let i = 0; i < n; i++) { c[i * 3] = r; c[i * 3 + 1] = g; c[i * 3 + 2] = b; }
+    geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    if (!byMat.has(shared)) byMat.set(shared, []);
+    byMat.get(shared).push(geo);
+  });
+  if (drop.length < 2) return;                                           // nothing to gain
+  for (const o of drop) o.removeFromParent();
+  for (const [m, geos] of byMat) { const merged = new THREE.Mesh(mergeGeometries(geos), m); merged.castShadow = merged.receiveShadow = true; part.add(merged); }
+}
 function makeRiderParts(pc) {
   if (MODELS.rider) {
     const m = cloneModel('rider', { Shirt: pc.shirt, Helmet: pc.helmet, ...(pc.extra || {}) });
@@ -291,6 +315,7 @@ function makeRiderParts(pc) {
       parts.head.add(makeHat(pc.hat, pc.helmet));
     }
     if (pc.gear && !pc.ped) parts.torso.add(makeSuitGear(pc.gear));     // a suit's 3D pieces (apron, cape, vest...)
+    if (pc.ped) for (const part of Object.values(parts)) mergePartMeshes(part);   // townsfolk: one mesh per body part
     return parts;
   }
   const skin = 0xf1c27d;
