@@ -583,3 +583,6 @@ body.short .ppanel .dashrow .need { font-size: 9px; }
 body.short #topbar, body.short #cornerL, body.short #cornerBtns, body.short #taskBtn.side, body.short #coach,
 body.short .ppanel .info, body.short .ppanel .dash, body.short .ppanel .minimap, body.short #tbtns, body.short #steerBtns { zoom: var(--hud); }
 body.short #stickBase { scale: var(--hud); }
+/* touch areas split at the centre of the screen: left half = move stick only, right half = camera only */
+#stickZone, body.short #stickZone { left: 0; top: 40px; bottom: 0; width: 50%; height: auto; }
+#lookZone, body.short #lookZone { left: 50%; right: 0; top: 40px; bottom: 0; width: auto; }

@@ -91,7 +91,8 @@ const touchBtn = { thr: 0, steer: 0, lean: 0 };                     // from held
   });
   look.addEventListener('pointermove', e => {
     if (e.pointerId !== lookId) return;
-    const [x, y] = toApp(e.clientX, e.clientY);
+    let [x, y] = toApp(e.clientX, e.clientY);
+    x = Math.max(x, viewW() / 2);                                        // the camera drag stops at the centre line (left half = moving only)
     camLook.yaw -= (x - lx) * 0.009; camLook.pitch = clamp(camLook.pitch + (y - ly) * 0.006, -0.45, 1.1);
     lx = x; ly = y; camLook.idle = 0;
   });
