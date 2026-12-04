@@ -123,6 +123,7 @@ The game's code is in `src/`, one file per part of the game. The number in front
 | `18-garage.js` | Shop (Rides, Style, Upgrades, Maps), Garage (owned rides + style), the Map picker, travelling between maps |
 | `18b-battle-pass.js` | Battle Pass: XP from deliveries and missions, 20 tiers of free + Gold rewards, the pass screen |
 | `19-game-state.js` | Started / time / slow-motion flags |
+| `19b-load-stage.js` | The loading screen's 3D scene: your rider on the motorcycle with a wobbling stack, riding down a street while the town loads (tap to bump) |
 | `20-startup.js` | Runs after the models load: builds the town, Solo / Co-op buttons, the tutorial |
 | `21-effects.js` | Interior lights, exhaust smoke |
 | `22-menu.js` | Main menu lobby (with your parked rider), records, How to play, pause menu |

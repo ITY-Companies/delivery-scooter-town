@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
 <!-- RELEASE VERSION: when you publish an update, change ?v= here AND on src/boot.js at the bottom (players then get fresh files) -->
-<link rel="stylesheet" href="style.css?v=1.7.1">
+<link rel="stylesheet" href="style.css?v=1.8.0">
 </head>
 <body>
 <div id="loader" role="status" aria-live="polite">
@@ -60,6 +60,7 @@
       </g>
     </g>
   </svg>
+  <div class="ldtap">👆 <span class="touchonly">Tap</span><span class="keysonly">Click</span> to bump the stack!</div>
   <div class="ldbottom">
     <div class="ldbar"><i id="ldBar"></i></div>
     <div class="ldpct"><b id="ldPct">0%</b> <span id="ldTip">Loading the town…</span></div>
@@ -336,11 +337,11 @@
 </script>
 <script>/* loading screen + friendly error if the game can't start (src/boot.js reports progress here) */
 window.DST_LOAD = (function () {
-  var ready = false, failed = false;
+  var ready = false, failed = false, shown = 0;
   var $ = function (id) { return document.getElementById(id); };
   function progress(f) {
     if (ready || failed) return;
-    var pct = Math.max(0, Math.min(100, Math.round(f * 100)));
+    var pct = Math.max(shown, Math.min(100, Math.round(f * 100))); shown = pct;   // never runs backwards
     $('loadPct').textContent = pct + '%'; $('loadBar').style.width = pct + '%';
     $('ldPct').textContent = pct + '%'; $('ldBar').style.width = pct + '%';
   }
@@ -351,7 +352,7 @@ window.DST_LOAD = (function () {
   function hideLoader() {
     clearInterval(tipT);
     var l = $('loader'); if (!l) return;
-    l.classList.add('gone'); setTimeout(function () { l.remove(); }, 600);
+    l.classList.add('gone'); document.body.classList.remove('ldlive'); setTimeout(function () { l.remove(); }, 600);
   }
   function done() {
     ready = true;
@@ -377,6 +378,6 @@ window.DST_LOAD = (function () {
   addEventListener('unhandledrejection', function (e) { if (!ready) fail(e.reason && e.reason.message || e.reason); });
   return { progress: progress, done: done, fail: fail };
 })();</script>
-<script type="module" src="src/boot.js?v=1.7.1" onerror="DST_LOAD.fail('Could not download the game code')"></script>
+<script type="module" src="src/boot.js?v=1.8.0" onerror="DST_LOAD.fail('Could not download the game code')"></script>
 </body>
 </html>
