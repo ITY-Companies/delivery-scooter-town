@@ -448,7 +448,7 @@ button.back { background: #ffd23f; color: #1d2433; border: 2px solid #fff; borde
 .gpanel { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.3) transparent; }
 .gpanel .sw { width: 30px; height: 30px; border-radius: 9px; }
 .gpanel .sw.def { height: 30px; }
-#stylePanel .gbtns { position: sticky; bottom: -12px; margin: 8px -14px -12px; padding: 8px 14px 12px; background: rgba(20,32,51,.98); border-top: 2px solid rgba(255,255,255,.12); }
+#garagePanel .gbtns.sticky { position: sticky; bottom: -12px; margin: 8px -14px -12px; padding: 8px 14px 12px; background: rgba(20,32,51,.98); border-top: 2px solid rgba(255,255,255,.12); }
 .overlay .card { overflow-x: hidden; }
 .overlay .setrow > button { background: rgba(255,255,255,.16); border: 2px solid rgba(255,255,255,.3); }
 
@@ -605,3 +605,55 @@ body.short #stickBase { scale: var(--hud); }
 /* pause menu: Garage / Upgrades / Towns in one row */
 .pauserow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .pauserow button { padding: 9px 6px; font-size: 13px; }
+
+/* =====================================================================
+   SHOP / GARAGE tabs, MAP button + picker
+   ===================================================================== */
+.mtile.shop { background: #ff9f1c; }
+.mside { top: 92px; gap: 8px; }
+.mside .mtile { width: 62px; height: 62px; }
+.mside .mtile b { font-size: 24px; }
+#shop .scrbar .tabs { margin-right: auto; }
+#shop.garage .scrbar h2 { color: #fff; }
+.gbtn.more { background: rgba(255,159,28,.18); color: #ffd8a8; border-color: rgba(255,159,28,.55); box-shadow: none; font-size: 13px; padding: 8px 10px; }
+.gdesc.empty { color: #ffd8a8; }
+.gsub { margin: 12px 0 6px; }
+.grow.soon { opacity: .75; }
+.gsoon { display: flex; flex-direction: column; align-items: center; font-size: 11px; font-weight: 700; border-radius: 10px; padding: 4px 8px; white-space: nowrap; }
+.gsoon small { font-size: 9px; opacity: .8; font-weight: 600; }
+.gsoon.pass { background: rgba(199,125,255,.25); color: #e0b3ff; }
+.gsoon.shop { background: rgba(255,210,63,.2); color: #ffd23f; }
+/* Map button: left of PLAY */
+.mapbtn { position: absolute; right: calc(100% + 8px); bottom: 0; width: 76px; height: 64px; padding: 2px; border-radius: 18px; background: #e76f51; border: 3px solid #fff;
+  color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; box-shadow: 0 5px 0 rgba(0,0,0,.3); }
+.mapbtn b { font-size: 22px; line-height: 1; }
+.mapbtn span { font-size: 12px; }
+.mapbtn small { font-size: 9.5px; opacity: .9; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mapbtn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.3); }
+.mplay { position: absolute; }
+.mplay .loadstatus:not(.hidden) ~ .mapbtn { display: none; }
+/* map picker */
+#mapPop { z-index: 12; }
+#mapPop .mapcardbox { max-width: 700px; padding: 0; overflow: hidden; display: flex; flex-direction: column; height: min(100%, 340px); }
+.maplist { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px 12px 12px; overflow: auto; }
+.mapcard { display: flex; flex-direction: column; gap: 4px; background: rgba(255,255,255,.07); border: 2px solid rgba(255,255,255,.15); border-radius: 14px; padding: 8px; min-width: 0; }
+.mapcard.on { border-color: #ffd23f; background: rgba(255,210,63,.14); }
+.mapart { position: relative; height: 70px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg, #8ecae6, #3a86ff); }
+.mapcard:nth-child(2) .mapart { background: linear-gradient(160deg, #f4d58d, #d98a2b); }
+.mapcard:nth-child(3) .mapart { background: linear-gradient(160deg, #e9f5ff, #9bb7d4); }
+.mapcard:nth-child(4) .mapart { background: linear-gradient(160deg, #7ee8c3, #2a9d8f); }
+.mapart b { font-size: 38px; }
+.mapart i { position: absolute; top: 4px; right: 6px; font-style: normal; font-size: 14px; }
+.mapcard.locked .mapart, .mapcard.soon .mapart { filter: saturate(.55) brightness(.8); }
+.mapname { font-weight: 700; font-size: 14px; }
+.mapdesc { flex: 1; font-size: 10.5px; line-height: 1.3; color: #c9d3e3; }
+.mapcard button, .mapcard .mtag { width: 100%; border-radius: 10px; padding: 6px 4px; font-size: 11.5px; text-align: center; font-weight: 700; }
+.mpick { background: #2b9348; color: #fff; border: 2px solid #fff; }
+.mbuy { background: #ff9f1c; color: #fff; border: 2px solid #fff; }
+.mtag { display: block; background: rgba(255,255,255,.1); color: #c9d3e3; }
+.mtag.ok { background: rgba(126,224,129,.2); color: #7ee081; }
+.mtag.pass { background: rgba(199,125,255,.22); color: #e0b3ff; }
+.mtag.shop { background: rgba(255,210,63,.18); color: #ffd23f; }
+#closeMap { background: #2b9348; color: #fff; border: 2px solid #fff; border-radius: 12px; padding: 6px 12px; font-size: 13px; }
+.sethead .spacer { flex: 1; }
+body.showroom #eventBanner { top: 60px; }   /* (purchase messages below the Shop / Garage title bar) */

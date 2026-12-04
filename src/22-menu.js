@@ -14,6 +14,7 @@ function buildShowcase(vk = null, cos = null) {
   const keep = { ...save.cos };
   if (cos) Object.assign(save.cos, cos);                                 // (Player reads the look from the save)
   let p;
+  vk = vk || curRide();                                                  // (the ride for the picked map)
   try { p = new Player(0); if (vk && vk !== p.vk) p.setVehicle(vk); }   // a real rider + ride, so styles and paint match exactly
   finally { Object.assign(save.cos, keep); }
   p.pos.set(SHOWCASE_AT.x, 0, SHOWCASE_AT.z); p.yaw = SHOWCASE_AT.yaw;
@@ -23,7 +24,9 @@ function buildShowcase(vk = null, cos = null) {
   showcase = p;
   const v = VEHICLES[p.vk];
   document.getElementById('menuRide').textContent = `${v.icon || { scooter: '🛵', bike: '🚲', moto: '🏍️' }[p.vk] || '🛵'} ${v.name}`;
-  document.getElementById('menuPlaySub').textContent = `Downtown · ${v.name}`;
+  const M = MAPS.find(m => m.world === pickedMap());
+  document.getElementById('menuPlaySub').textContent = `${M.name} · ${v.name}`;
+  document.getElementById('mapIcon').textContent = M.icon; document.getElementById('mapName').textContent = M.name;
 }
 function removeShowcase() {
   if (!showcase) return;
@@ -44,8 +47,8 @@ function aimMenuCamera(w, h) {
   const t = performance.now() / 1000, c = showcase.root.position;
   // lobby: rider in the middle · garage: the whole ride, left of the panel · style: closer on the rider
   const size = (RIDE_EXTENT[showcase.vk] || [1, 1])[0];
-  const V = shopOpen ? { dist: 3.6 + size * 1.5, up: 1.3 + size * 0.25, look: 0.7, swing: 0.6, off: 0.16 }
-    : styleOpen ? { dist: 3.4, up: 1.4, look: 1.05, swing: 0.25, off: 0.16 }
+  const V = styleOpen ? { dist: 3.4, up: 1.4, look: 1.05, swing: 0.25, off: 0.16 }
+    : shopOpen ? { dist: 3.6 + size * 1.5, up: 1.3 + size * 0.25, look: 0.7, swing: 0.6, off: 0.16 }
     : { dist: 5.6, up: 1.5, look: 0.85, swing: 0.3, off: 0.08 };
   const ang = SHOWCASE_AT.yaw + 1.0 + Math.sin(t * 0.18) * V.swing;
   menuCam.position.set(c.x + Math.sin(ang) * V.dist, c.y + V.up, c.z + Math.cos(ang) * V.dist);
@@ -94,7 +97,7 @@ document.querySelector('.mside').addEventListener('click', e => {
   const m = b.dataset.menu;
   if (m === 'howto') { toggleHowto(true); return; }
   if (m === 'records') { renderMenu(); toggleRecords(true); return; }
-  if (m === 'style') toggleStyle(true); else toggleShop(true, m === 'garage' ? 'rides' : m);
+  toggleShop(true, m === 'garage' ? 'garage' : 'shop');
 });
 // closing Settings opened from the main menu: show any changes
 document.getElementById('closeSettings').addEventListener('click', () => { if (!started) renderMenu(); });
@@ -129,7 +132,8 @@ document.getElementById('pauseBtn').addEventListener('click', () => togglePause(
 document.getElementById('pauseResume').addEventListener('click', () => togglePause(false));
 pauseEl.addEventListener('click', e => {
   const b = e.target.closest('button[data-pause]'); if (!b) return;
-  if (SHOP_TITLES[b.dataset.pause]) { togglePause(false); toggleShop(true, b.dataset.pause); return; }   // Garage / Upgrades / Towns
+  if (b.dataset.pause === 'map') { toggleMap(true); return; }            // (the map picker shows over the pause menu)
+  if (b.dataset.pause === 'shop' || b.dataset.pause === 'garage') { togglePause(false); toggleShop(true, b.dataset.pause); return; }
   if (b.dataset.pause === 'howto') toggleHowto(true);
   if (b.dataset.pause === 'settings') toggleSettings(true);
 });
@@ -146,7 +150,7 @@ quitBtn.addEventListener('click', () => {
 // Esc: close How to play / Settings first, then open or close the pause menu. Returns true if it used the key.
 function handleMenuEscape() {
   if (howtoOpen) { toggleHowto(false); return true; }
-  if (styleOpen) { toggleStyle(false); return true; }
+  if (mapOpen) { toggleMap(false); return true; }
   if (settingsOpen && (pauseOpen || !started)) { toggleSettings(false); if (!started) renderMenu(); return true; }
   if (!started) {
     if (recordsOpen) { toggleRecords(false); return true; }

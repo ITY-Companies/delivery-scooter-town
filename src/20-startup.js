@@ -16,6 +16,7 @@ function startGame(n) {
   document.getElementById('topbar').classList.remove('hidden');
   for (let i = 0; i < n; i++) { const p = new Player(i); players.push(p); makePanel(p); }
   layoutPanels();
+  if (pickedMap() !== 0) travelTo(pickedMap());                          // the map picked with the Map button
   for (let i = 0; i < 3; i++) spawnOrder();
   document.getElementById('camName').textContent = CAM_VIEWS[settings.camView || 0].name.toLowerCase();
   if (TOUCH) {
