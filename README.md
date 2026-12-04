@@ -161,3 +161,6 @@ The game picks the layout itself: phones and tablets get the on-screen controls;
 
 Landscape plays best; on Android the game goes fullscreen and turns sideways when you press Solo.
 To test on your own phone, run the game server on your PC and open `http://<your PC's IP>:8123` on a phone on the same Wi-Fi.
+
+## App icon
+The icon is rendered from the game's own models (rider, motorcycle, boxes) by `tools/icon-scene.js`: open the game, run that file in the page (browser console), call `saveIcon()` with `python tools/save_server.py` running (it writes `tools/icon-render.png`), then `python tools/export_icons.py` writes every size into `icon/` (web, iOS, Android square + round, Play Store).
