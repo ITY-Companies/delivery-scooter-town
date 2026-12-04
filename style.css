@@ -530,3 +530,6 @@ body.short #tbtns { grid-template-columns: 34px 34px 52px 34px 34px; }
 #taskBtn.side { position: fixed; right: calc(env(safe-area-inset-right) + 8px); top: 138px; width: 106px; text-align: center; z-index: 7; }
 #taskBtn.side .keyhint { display: none; }
 #topbar.hidden ~ #taskBtn.side, body.showroom #taskBtn.side { display: none; }   /* only in the game, like the top bar */
+/* Settings + Pause in the top-right corner */
+#cornerBtns { position: fixed; top: calc(env(safe-area-inset-top) + 5px); right: calc(env(safe-area-inset-right) + 8px); display: flex; gap: 4px; z-index: 5; }
+#topbar.hidden ~ #cornerBtns, body.showroom #cornerBtns { display: none; }
