@@ -526,6 +526,7 @@ body.short #tbtns { grid-template-columns: 34px 34px 52px 34px 34px; }
 .ppanel .quick .tb, body.short .ppanel .quick #camBtn { position: static; width: 54px; height: 40px; font-size: 16px; border-radius: 12px; padding: 0; background: rgba(29,36,51,.72); }
 .ppanel .quick .tb small { font-size: 7.5px; }
 #tbtns { grid-template-areas: "yeet yeet brake use use" "leanL leanL gas leanR leanR"; }
-/* phone: task / order cards under the minimap (top right) */
-body.touch .ppanel > .orders { position: absolute; right: calc(env(safe-area-inset-right) + 8px); top: 136px; width: 150px; align-items: stretch; }
-body.touch .ppanel > .orders .ocard { box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+/* phone: the 📋 Tasks button sits under the minimap (top right); moved out of the top bar in 06-input.js */
+#taskBtn.side { position: fixed; right: calc(env(safe-area-inset-right) + 8px); top: 138px; width: 106px; text-align: center; z-index: 7; }
+#taskBtn.side .keyhint { display: none; }
+#topbar.hidden ~ #taskBtn.side, body.showroom #taskBtn.side { display: none; }   /* only in the game, like the top bar */

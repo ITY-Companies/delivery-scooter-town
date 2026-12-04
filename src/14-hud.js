@@ -50,7 +50,6 @@ function makePanel(p) {
     const quick = document.createElement('div'); quick.className = 'quick';
     quick.append(document.getElementById('camBtn'), document.querySelector('#tbtns .reset'));
     el.querySelector('.info').appendChild(quick);
-    el.appendChild(el.querySelector('.orders'));                        // and the task / order cards go under the minimap, top right
   }
   const q = s => el.querySelector(s);
   p.panel = { el, name: q('.name'), stackinfo: q('.stackinfo'), needle: q('.needle'), orders: q('.orders'), map: q('.minimap').getContext('2d'),

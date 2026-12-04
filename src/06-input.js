@@ -126,4 +126,5 @@ const touchBtn = { thr: 0, steer: 0, lean: 0 };                     // from held
   });
   document.addEventListener('gesturestart', e => e.preventDefault());
 }
+if (TOUCH) { const tb = document.getElementById('taskBtn'); tb.classList.add('side'); document.getElementById('topbar').after(tb); }   // phone: Tasks button under the minimap (see style.css)
 addEventListener('blur', () => { keys.clear(); touchBtn.thr = touchBtn.steer = touchBtn.lean = 0; });
