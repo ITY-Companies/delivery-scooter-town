@@ -90,12 +90,12 @@ const campLocal = (c, lx, lz) => { const s = Math.sin(c.rot), co = Math.cos(c.ro
 async function loadModels() {
   const loader = new GLTFLoader(), toLambert = new Map();
   try {                                                                    // Dune Town terrain heights (built in Blender with the mesh)
-    const j = await (await fetch('assets/models/dune_height.json')).json();
+    const j = await (await fetch(`assets/models/dune_height.json?v=${DST_VERSION}`)).json();
     DUNE = { ...j, h: Float32Array.from(j.h) };
   } catch (e) { console.warn('dune_height.json not loaded: the desert stays flat', e.message); }
   await Promise.all(['scooter', 'bike', 'moto', 'dirt', 'truck', 'buggy', 'pickup', 'rider', 'box', 'car', 'dunes', ...KIT_FILES].map(async n => {
     try {
-      const gltf = await loader.loadAsync(`assets/models/${n}.glb`);
+      const gltf = await loader.loadAsync(`assets/models/${n}.glb?v=${DST_VERSION}`);
       gltf.scene.traverse(o => {
         if (!o.isMesh) return;
         o.castShadow = true; o.receiveShadow = true;

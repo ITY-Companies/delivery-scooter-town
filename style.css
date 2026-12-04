@@ -40,6 +40,7 @@ button:hover { filter: brightness(1.15); }
 button:disabled { background: #b8bfcc; cursor: default; filter: none; }
 button.big { font-size: 22px; padding: 14px 26px; background: #ff5a5f; }
 button.big.alt { background: #3fa7ff; }
+button.big:disabled { background: #b8bfcc; box-shadow: none; cursor: progress; }
 .controls { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 12px; background: #f1f5fb; border-radius: 14px; padding: 12px 14px; font-size: 15px; line-height: 1.45; }
 .hint { font-size: 14px; color: #4a5568; margin-bottom: 0; }
 
@@ -269,3 +270,10 @@ body.touch #coach .cstep { font-size: 12px; }
 #camBtn { position: absolute; right: calc(env(safe-area-inset-right) + 10px); bottom: calc(env(safe-area-inset-bottom) + 160px);
   width: 64px; height: 52px; pointer-events: auto; background: rgba(29,36,51,.6); }
 body.short #camBtn { bottom: calc(env(safe-area-inset-bottom) + 134px); width: 58px; height: 46px; }
+
+/* ---------- loading status on the title screen ---------- */
+.loadstatus { margin: 4px 0 10px; font-weight: 700; color: #5c677d; }
+.loadstatus .loadbar { height: 8px; border-radius: 4px; background: #e2e8f0; overflow: hidden; margin-top: 6px; max-width: 360px; }
+.loadstatus .loadbar i { display: block; height: 100%; width: 0; background: #ff5a5f; transition: width .2s; }
+.loadstatus.failed { color: #c1121f; line-height: 1.5; }
+.loadstatus.failed button { margin-top: 8px; }

@@ -11,6 +11,14 @@ python -m http.server 8123
 
 Then open http://localhost:8123. The game needs internet the first time so it can load Three.js and cannon-es from jsDelivr.
 
+## Publishing
+The game is a static website: no server code and no build step. Upload the folder as it is to any static host (GitHub Pages, Netlify, Cloudflare Pages, itch.io as an HTML game). All paths are relative, so it also works from a sub-folder such as `username.github.io/delivery-scooter-town/`.
+- **Files players need:** `index.html`, `style.css`, `manifest.webmanifest`, `src/`, `assets/`, `icon/`. `tools/` and `README.md` are only for making the game and can be left out.
+- **Every update:** raise the version number in `index.html`. It appears twice, as `style.css?v=1.0.0` and `src/boot.js?v=1.0.0`. Change both, for example to `1.0.1`. Browsers then download all the new files instead of mixing them with old cached ones (which can break the game).
+- **Link previews:** once the game has its web address, change the `og:image` line in `index.html` to the full address (e.g. `https://yoursite.com/icon/web/icon-512.png`) so Discord, WhatsApp, Facebook and X show the icon.
+- **Needs the internet:** Three.js, cannon-es and the Fredoka font load from jsDelivr / Google Fonts.
+- **Loading screen:** Solo stays greyed out with a progress bar until the town (about 10 MB of models) has loaded. If something fails (no connection, or a device without WebGL), players see a message and a Try again button instead of a frozen screen.
+
 ## How it plays
 - **Stack and balance:** Pick up boxes inside a restaurant (see below) and load them onto your rack. The more boxes you stack, the more the tower wobbles. Lean with **Q / E** to fight the sway. If the tower tips past the red zone, the top box falls off. Ride over a fallen box slowly to scoop it back up.
 - **Rides:** The Scooter is stable with 3 boxes. The Cargo Bike carries 6 but wobbles like jelly. The Motorcycle carries 8 and is fast, so you have to slow down for corners.

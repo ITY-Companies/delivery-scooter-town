@@ -40,14 +40,29 @@ const AFTER_MODELS = [
   '22-main-loop.js',       // update(), render(), the frame loop, debug hook
 ];
 
+// Release version, taken from index.html (src/boot.js?v=...). Added to every file's address so that after an
+// update, players' browsers download the new files instead of mixing them with old cached ones.
+const VERSION = new URL(import.meta.url).searchParams.get('v') || 'dev';
+window.DST_VERSION = VERSION;
+const status = window.DST_LOAD || { progress() {}, done() {}, fail() {} };
+
 const load = file => new Promise((ok, fail) => {
   const s = document.createElement('script');
-  s.src = `src/${file}`;
+  s.src = `src/${file}?v=${VERSION}`;
   s.onload = ok;
   s.onerror = () => fail(new Error(`Could not load src/${file}`));
   document.head.append(s);
 });
 
-for (const f of BEFORE_MODELS) await load(f);
-await loadModels();   // defined in 03-scene.js
-for (const f of AFTER_MODELS) await load(f);
+try {
+  // progress bar: code files 0-15%, 3D models 15-95%, the rest 95-100%
+  for (const [i, f] of BEFORE_MODELS.entries()) { await load(f); status.progress(0.15 * (i + 1) / BEFORE_MODELS.length); }
+  THREE.DefaultLoadingManager.onProgress = (url, done, total) => status.progress(0.15 + 0.8 * done / total);
+  await loadModels();   // defined in 03-scene.js
+  for (const f of AFTER_MODELS) await load(f);
+  status.progress(1);
+  status.done();
+} catch (e) {
+  status.fail(e?.message || e);
+  throw e;
+}
