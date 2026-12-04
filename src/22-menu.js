@@ -6,11 +6,16 @@
 // =====================================================================
 
 // ---------- the parked rider on the main menu ----------
-const SHOWCASE_AT = { x: 8.6, z: 24, yaw: -Math.PI / 2 };                 // garden path in front of the house, facing the road
+const SHOWCASE_AT = { x: 7.2, z: 24, yaw: -Math.PI / 2 };                 // on the sidewalk in front of the house, facing the road
 let showcase = null;
-function buildShowcase() {
+// vk: which ride to show (default: player 1's ride); cos: a look to try on ({ helmet, shirt, paint }), not saved
+function buildShowcase(vk = null, cos = null) {
   removeShowcase();
-  const p = new Player(0);                                               // a real rider + ride, so styles and paint match exactly
+  const keep = { ...save.cos };
+  if (cos) Object.assign(save.cos, cos);                                 // (Player reads the look from the save)
+  let p;
+  try { p = new Player(0); if (vk && vk !== p.vk) p.setVehicle(vk); }   // a real rider + ride, so styles and paint match exactly
+  finally { Object.assign(save.cos, keep); }
   p.pos.set(SHOWCASE_AT.x, 0, SHOWCASE_AT.z); p.yaw = SHOWCASE_AT.yaw;
   p.y = groundHeight(p.pos.x, p.pos.z).h;
   p.arrow.visible = false;
@@ -37,11 +42,17 @@ function aimMenuCamera(w, h) {
     return;
   }
   const t = performance.now() / 1000, c = showcase.root.position;
-  const ang = SHOWCASE_AT.yaw + 1.0 + Math.sin(t * 0.18) * 0.3, dist = 5.6;
-  menuCam.position.set(c.x + Math.sin(ang) * dist, c.y + 1.5, c.z + Math.cos(ang) * dist);
-  menuCam.lookAt(c.x, c.y + 0.85, c.z);
-  menuCam.setViewOffset(w, h, w * 0.08, 0, w, h);                        // rider at ~42% from the left
+  // lobby: rider in the middle · garage: the whole ride, left of the panel · style: closer on the rider
+  const size = (RIDE_EXTENT[showcase.vk] || [1, 1])[0];
+  const V = shopOpen ? { dist: 3.6 + size * 1.5, up: 1.3 + size * 0.25, look: 0.7, swing: 0.6, off: 0.16 }
+    : styleOpen ? { dist: 3.4, up: 1.4, look: 1.05, swing: 0.25, off: 0.16 }
+    : { dist: 5.6, up: 1.5, look: 0.85, swing: 0.3, off: 0.08 };
+  const ang = SHOWCASE_AT.yaw + 1.0 + Math.sin(t * 0.18) * V.swing;
+  menuCam.position.set(c.x + Math.sin(ang) * V.dist, c.y + V.up, c.z + Math.cos(ang) * V.dist);
+  menuCam.lookAt(c.x, c.y + V.look, c.z);
+  menuCam.setViewOffset(w, h, w * V.off, 0, w, h);                       // shift the subject left of centre
   menuCam.updateProjectionMatrix();
+  sun.target.position.set(c.x, 0, c.z); sun.position.set(c.x + 40, 80, c.z + 28);   // sharp shadows round the showcase
 }
 
 // ---------- the lobby ----------
@@ -71,7 +82,6 @@ function renderMenu() {
   ].map(([i, k, v]) => `<div><i>${i}</i><b>${v}</b>${k}</div>`).join('');
   $('menuVersion').textContent = `v${window.DST_VERSION || 'dev'}`;
 }
-function refreshMenu() { renderMenu(); buildShowcase(); }                 // after buying / equipping in the shop
 
 let recordsOpen = false;
 function toggleRecords(force) {
@@ -84,13 +94,10 @@ document.querySelector('.mside').addEventListener('click', e => {
   const m = b.dataset.menu;
   if (m === 'howto') { toggleHowto(true); return; }
   if (m === 'records') { renderMenu(); toggleRecords(true); return; }
-  toggleShop(true);
-  const card = document.querySelector('#shop .card');
-  if (m === 'style') document.getElementById('shopStyle').scrollIntoView({ block: 'start' });
-  else card.scrollTop = 0;
+  if (m === 'style') toggleStyle(true); else toggleShop(true);
 });
-// closing a menu opened from the main menu: show any new money / records
-for (const id of ['closeShop', 'closeSettings']) document.getElementById(id).addEventListener('click', () => { if (!started) renderMenu(); });
+// closing Settings opened from the main menu: show any changes
+document.getElementById('closeSettings').addEventListener('click', () => { if (!started) renderMenu(); });
 
 // ---------- How to play ----------
 function toggleHowto(force) {
@@ -138,10 +145,11 @@ quitBtn.addEventListener('click', () => {
 // Esc: close How to play / Settings first, then open or close the pause menu. Returns true if it used the key.
 function handleMenuEscape() {
   if (howtoOpen) { toggleHowto(false); return true; }
+  if (styleOpen) { toggleStyle(false); return true; }
   if (settingsOpen && (pauseOpen || !started)) { toggleSettings(false); if (!started) renderMenu(); return true; }
   if (!started) {
     if (recordsOpen) { toggleRecords(false); return true; }
-    if (shopOpen) { toggleShop(false); renderMenu(); return true; }
+    if (shopOpen) { toggleShop(false); return true; }
     return false;
   }
   if (pauseOpen) { togglePause(false); return true; }

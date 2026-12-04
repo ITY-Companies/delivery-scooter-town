@@ -30,7 +30,7 @@ const BEFORE_MODELS = [
   '15-tasks.js',           // the Tasks menu
   '16-snack-bag.js',       // the snack bag menu
   '17-settings-menu.js',   // the Settings menu
-  '18-shop.js',            // the Shop menu, upgrades, travelling between towns
+  '18-garage.js',          // Garage (rides, upgrades, towns) + Style screens, travelling between towns
   '19-game-state.js',      // started / time / slow motion flags
 ];
 // Run once the 3D models have loaded (same order as before the split).

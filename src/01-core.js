@@ -222,5 +222,6 @@ function sfx(type) {
     else if (type === 'event') set('square', 520, 780, 0.3, 0.05);
     else if (type === 'boing') set('sine', 200, 900, 0.3, 0.1);
     else if (type === 'eat') set('triangle', 700, 350, 0.18, 0.09);
+    else if (type === 'click') set('triangle', 620, 940, 0.06, 0.05);
   } catch (e) { /* audio unavailable */ }
 }

@@ -50,7 +50,7 @@ let persistT = 5;
 
 function render() {
   const w = viewW(), h = viewH();
-  if (!started) {
+  if (!started || shopOpen || styleOpen) {
     aimMenuCamera(w, h);                                                 // main menu: your rider in front of your house (22-menu.js)
     renderer.setScissorTest(false); renderer.setViewport(0, 0, w, h); renderer.render(scene, menuCam);
     return;

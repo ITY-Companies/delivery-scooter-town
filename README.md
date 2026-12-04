@@ -22,6 +22,9 @@ The game is a static website: no server code and no build step. Upload the folde
 ## Menus
 - **Main menu (lobby):** your rider is parked on your current ride in front of your house, in the middle of the screen. Around it: your money and streak (top right), Garage, Style, Records and Help buttons (left), today's deliveries and the 3 daily missions (right), and a big PLAY button (bottom right). Rides and styles you pick in the Garage show on the parked rider straight away.
 - **Always a phone screen:** the game is always laid out as a landscape phone (390 units tall, 16:9 to 19.5:9 wide) and scaled to fit any screen, with dark bars at the edges if the shape doesn't match. On a computer it looks the same as on a phone, just bigger. The numbers are at the top of `src/03-scene.js` (`APP_H`, `APP_MIN_ASPECT`, `APP_MAX_ASPECT`).
+- **Garage** (lobby tile, or 🛒 / **B** in the game): a showroom with your ride in 3D. Browse every ride with ◀ ▶ or the strip at the bottom, see its speed, boxes and balance, then buy it or ride it. Tabs for Upgrades, Towns (unlock districts, travel) and Style.
+- **Style:** tap a helmet, jacket or ride-paint colour to try it on your rider. Colours you own are worn straight away; new ones show a Buy button. Leaving without buying puts your old look back.
+- **Every other window** (Tasks, Snack bag, Settings, Records, Help, Pause) uses the same dark game look as the lobby.
 - **Pause:** press **Esc** or tap **⏸** in the top bar. The game also pauses by itself when you switch apps or tabs. From the pause menu: Resume, How to play, Settings, or **Save and quit to menu** (tap twice; money, rides, upgrades and records are kept, orders in progress are dropped).
 
 ## How it plays
@@ -93,7 +96,8 @@ The game's code is in `src/`, one file per part of the game. The number in front
 | `11-robberies.js` | Night robberies, and things flying into people |
 | `12-events.js` / `13-day-night.js` | Rain, wind, jams, rush and party orders / the clock, street lights, night windows |
 | `14-hud.js` | On-screen panels, minimap, banners, result cards |
-| `15-tasks.js` … `18-shop.js` | The Tasks, Snack bag, Settings and Shop menus |
+| `15-tasks.js` … `17-settings-menu.js` | The Tasks, Snack bag and Settings windows |
+| `18-garage.js` | The Garage (Rides, Upgrades, Towns) and Style screens, travelling between towns |
 | `19-game-state.js` | Started / time / slow-motion flags |
 | `20-startup.js` | Runs after the models load: builds the town, Solo / Co-op buttons, the tutorial |
 | `21-effects.js` | Interior lights, exhaust smoke |

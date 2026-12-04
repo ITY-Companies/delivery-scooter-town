@@ -343,3 +343,111 @@ body.short #camBtn { bottom: calc(env(safe-area-inset-bottom) + 134px); width: 5
 .pausebtns button.quit { background: #ffe0cc; color: #9a3412; }
 .pausebtns button.quit.confirm { background: #c1121f; color: #fff; }
 #howto, #settings { z-index: 12; }                /* above the pause menu, which opens them */
+
+/* =====================================================================
+   SHOWROOMS: Garage + Style. Full screen, see-through, the 3D showcase shows behind them.
+   ===================================================================== */
+.screen { position: fixed; inset: 0; z-index: 10; background: linear-gradient(180deg, rgba(10,20,40,.55) 0, rgba(10,20,40,0) 22%, rgba(10,20,40,0) 75%, rgba(10,20,40,.35) 100%); }
+.screen > * { position: absolute; }
+body.showroom #title, body.showroom #topbar, body.showroom #panels, body.showroom #touch, body.showroom #coach { visibility: hidden; }
+.scrbar { left: 0; right: 0; top: 0; height: 52px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; }
+.scrbar h2 { margin: 0; font-size: 22px; color: #fff; paint-order: stroke fill; -webkit-text-stroke: 5px #1d2433; text-shadow: 0 3px 0 #1d2433; white-space: nowrap; }
+.scrbar .spacer { flex: 1; }
+.scrbar .mchip { margin-left: auto; }
+button.back { background: #ffd23f; color: #1d2433; border: 2px solid #fff; border-radius: 12px; padding: 6px 12px; font-size: 14px; box-shadow: 0 3px 0 rgba(0,0,0,.3); }
+.tabs { display: flex; gap: 4px; background: rgba(20,32,51,.7); border-radius: 999px; padding: 3px; }
+.tabs button { background: transparent; box-shadow: none; color: #c9d3e3; border-radius: 999px; padding: 5px 10px; font-size: 12.5px; }
+.tabs button.on { background: #fff; color: #1d2433; }
+.gpanel { right: 12px; top: 58px; bottom: 12px; width: 292px; overflow: auto; background: rgba(20,32,51,.88); color: #fff; border: 2px solid rgba(255,255,255,.2); border-radius: 18px; padding: 12px 14px; }
+.gname { font-size: 22px; font-weight: 700; line-height: 1.1; }
+.gtown { display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 700; color: #1d2433; background: #8ecae6; border-radius: 999px; padding: 1px 8px; }
+.gdesc { margin: 6px 0 8px; font-size: 12.5px; color: #c9d3e3; line-height: 1.35; }
+.gstat { display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; margin: 4px 0; }
+.gbar { height: 10px; background: rgba(255,255,255,.14); border-radius: 5px; overflow: hidden; }
+.gbar i { display: block; height: 100%; border-radius: 5px; }
+.gfacts { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 2px; font-size: 11.5px; color: #c9d3e3; }
+.gfacts span { background: rgba(255,255,255,.1); border-radius: 8px; padding: 2px 7px; }
+.gbtns { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.gbtn { width: 100%; padding: 10px 12px; border-radius: 14px; font-size: 15px; background: #5c677d; color: #fff; border: 2px solid rgba(255,255,255,.6); box-shadow: 0 4px 0 rgba(0,0,0,.3); }
+.gbtn.buy { background: #ff9f1c; }
+.gbtn.go { background: #2b9348; }
+.gbtn.done { background: rgba(126,224,129,.2); color: #7ee081; border-color: #7ee081; box-shadow: none; }
+.gbtn:disabled:not(.done) { background: rgba(255,255,255,.12); color: #b8c4d8; border-color: rgba(255,255,255,.2); box-shadow: none; }
+.gbtn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.3); }
+.garrow { top: 44%; width: 46px; height: 46px; padding: 0; border-radius: 50%; background: rgba(20,32,51,.78); border: 2px solid rgba(255,255,255,.5); font-size: 18px; }
+.garrow.l { left: 12px; } .garrow.r { right: 316px; }
+.gstrip { left: 12px; right: 316px; bottom: 10px; display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: none; }
+.gcard { flex: 0 0 66px; height: 72px; padding: 4px 2px; border-radius: 14px; background: rgba(20,32,51,.82); border: 2px solid rgba(255,255,255,.25); box-shadow: 0 3px 0 rgba(0,0,0,.3);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 10.5px; line-height: 1.1; }
+.gcard b { font-size: 24px; line-height: 1; }
+.gcard em { font-style: normal; font-size: 10px; color: #ffd23f; }
+.gcard em.ok { color: #7ee081; }
+.gcard.on { border-color: #ffd23f; background: rgba(255,210,63,.25); transform: translateY(-3px); }
+.gcard.locked { opacity: .6; }
+#shop:not(.rides) .garrow, #shop:not(.rides) .gstrip { display: none; }
+.glist { display: flex; flex-direction: column; gap: 6px; }
+.grow { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.08); border-radius: 12px; padding: 6px 8px; }
+.gri { font-size: 24px; width: 30px; text-align: center; }
+.grb { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13px; }
+.grb small { font-size: 10.5px; color: #b8c4d8; }
+.grb small.here { display: inline; color: #7ee081; font-size: 10px; }
+.grow .gbtn { width: auto; padding: 6px 10px; font-size: 13px; border-radius: 10px; flex: 0 0 auto; }
+.gok { color: #7ee081; font-weight: 700; font-size: 12px; }
+.pips { display: flex; gap: 3px; margin-top: 3px; }
+.pips i { width: 14px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.18); }
+.pips i.on { background: #ffd23f; }
+.ssec { margin: 8px 0; }
+.sth { font-weight: 700; font-size: 14px; margin-bottom: 5px; }
+.sth small { font-size: 11px; color: #b8c4d8; font-weight: 600; margin-left: 4px; }
+.gpanel .swatches { gap: 5px; }
+.gpanel .sw { width: 34px; height: 34px; border-radius: 10px; border: 2px solid rgba(255,255,255,.7); font-size: 14px; }
+.gpanel .sw.on { border-color: #fff; outline: 3px solid #ffd23f; }
+.gpanel .sw.def { width: auto; padding: 0 8px; background: rgba(255,255,255,.15); color: #fff; font-size: 11px; }
+.gpanel .gbtns:has([data-cancelstyle]) { flex-direction: row; }
+.gpanel [data-cancelstyle] { width: 48px; flex: 0 0 48px; }
+
+/* =====================================================================
+   GAME LOOK for every other window (Records, Help, Settings, Tasks, Snack bag, Pause):
+   dark navy panels with a white rim, light text, chunky buttons, matching the lobby.
+   ===================================================================== */
+.overlay:not(.menu) { background: rgba(8,14,28,.55); padding: 12px; }
+.overlay .card { background: rgba(20,32,51,.96); color: #fff; border: 3px solid rgba(255,255,255,.85); border-radius: 22px; box-shadow: 0 6px 0 rgba(0,0,0,.35); padding: 14px 16px; scrollbar-color: rgba(255,255,255,.3) transparent; }
+.overlay .card h2 { font-size: 22px; color: #fff; paint-order: stroke fill; -webkit-text-stroke: 4px #0e1729; }
+.overlay .card h3 { color: #ffd23f; font-size: 15px; margin: 12px 0 6px; }
+.overlay .card p, .overlay .card .taskhint, .overlay .card .hint { color: #c9d3e3; }
+.overlay .card .shophead { position: sticky; top: -14px; margin: -14px -16px 8px; padding: 10px 16px; background: rgba(20,32,51,.98); border-bottom: 2px solid rgba(255,255,255,.12); z-index: 1; }
+.overlay .card .shophead .pill { background: rgba(255,255,255,.12); color: #ffd23f; box-shadow: none; }
+.overlay .card .shophead button { background: #ffd23f; color: #1d2433; border: 2px solid #fff; }
+.overlay .card .controls, .overlay .card .tcard, .overlay .card .scard, .overlay .card .item, .recgrid > div { background: rgba(255,255,255,.08); color: #fff; }
+.overlay .card .tcard .td, .overlay .card .scard .sd, .overlay .card .tasklist .empty { color: #b8c4d8; }
+.overlay .card .tcard.mine { background: rgba(255,210,63,.16); }
+.overlay .card .tcard.chal.done { background: rgba(126,224,129,.16); }
+.overlay .card .tcard .tt em { color: #7ee081; }
+.overlay .card .cbar { background: rgba(255,255,255,.14); }
+.overlay .card .scard .sn b { background: #ffd23f; color: #1d2433; }
+.overlay .card kbd { background: #ffd23f; color: #1d2433; }
+.overlay .card button:disabled { background: rgba(255,255,255,.12); color: #8d99ae; box-shadow: none; }
+.setrow { border-bottom-color: rgba(255,255,255,.1); }
+.setrow label { color: #fff; }
+.setrow .val { color: #ffd23f; }
+.setrow .seg button { background: rgba(255,255,255,.12); color: #fff; }
+.setrow .seg button.on { background: #ffd23f; color: #1d2433; }
+.setrow input[type=range] { accent-color: #ffd23f; }
+.recgrid b { color: #ffd23f; }
+.recgrid > div { color: #c9d3e3; border: 2px solid rgba(255,255,255,.1); }
+.howcard h3 { display: flex; align-items: center; gap: 6px; }
+.howcard p { background: rgba(255,255,255,.06); border-radius: 12px; padding: 8px 10px; font-size: 13px; }
+.howcard .controls { font-size: 12.5px; }
+.pausecard h2 { font-size: 26px; }
+.pausebtns button { background: rgba(255,255,255,.12); color: #fff; border: 2px solid rgba(255,255,255,.25); box-shadow: 0 3px 0 rgba(0,0,0,.3); }
+.pausebtns button.big.play { background: #2b9348; border-color: #fff; }
+.pausebtns button.quit { background: rgba(255,159,28,.2); color: #ffb38a; border-color: rgba(255,159,28,.5); }
+.pausebtns button.quit.confirm { background: #c1121f; color: #fff; }
+.gcard { width: 66px; min-width: 0; overflow: hidden; }
+.gcard span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9.5px; }
+.gpanel { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.3) transparent; }
+.gpanel .sw { width: 30px; height: 30px; border-radius: 9px; }
+.gpanel .sw.def { height: 30px; }
+#stylePanel .gbtns { position: sticky; bottom: -12px; margin: 8px -14px -12px; padding: 8px 14px 12px; background: rgba(20,32,51,.98); border-top: 2px solid rgba(255,255,255,.12); }
+.overlay .card { overflow-x: hidden; }
+.overlay .setrow > button { background: rgba(255,255,255,.16); border: 2px solid rgba(255,255,255,.3); }

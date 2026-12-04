@@ -157,14 +157,32 @@
   </div>
 </div>
 
-<div id="shop" class="overlay hidden">
-  <div class="card shopcard">
-    <div class="shophead"><h2>🛒 Garage &amp; Upgrades</h2><div class="pill" id="shopMoney"></div><button id="closeShop">Close [B]</button></div>
-    <h3>Rides</h3><div id="shopVehicles" class="grid"></div>
-    <h3>Upgrades</h3><div id="shopUpgrades" class="grid"></div>
-    <h3>Districts</h3><div id="shopDistricts" class="grid"></div>
-    <h3>🎨 Style <small class="sub">Player 1</small></h3><div id="shopStyle" class="grid"></div>
+<div id="shop" class="screen hidden">
+  <div class="scrbar">
+    <button class="back" id="closeShop">◀ Back</button>
+    <h2>🏍️ Garage</h2>
+    <div class="tabs" id="garageTabs">
+      <button data-tab="rides" class="on">🛵 Rides</button>
+      <button data-tab="upgrades">⬆️ Upgrades</button>
+      <button data-tab="towns">🗺️ Towns</button>
+      <button data-tab="style">🎨 Style</button>
+    </div>
+    <span class="mchip money" id="shopMoney"></span>
   </div>
+  <button class="garrow l" data-step="-1" aria-label="Previous ride">◀</button>
+  <button class="garrow r" data-step="1" aria-label="Next ride">▶</button>
+  <div class="gpanel" id="garagePanel"></div>
+  <div class="gstrip" id="garageStrip"></div>
+</div>
+
+<div id="styleScreen" class="screen hidden">
+  <div class="scrbar">
+    <button class="back" id="closeStyle">◀ Back</button>
+    <h2>🎨 Style</h2>
+    <span class="spacer"></span>
+    <span class="mchip money" id="styleMoney"></span>
+  </div>
+  <div class="gpanel" id="stylePanel"></div>
 </div>
 
 <div id="touch" class="hidden">
