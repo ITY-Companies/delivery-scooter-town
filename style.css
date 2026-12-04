@@ -586,3 +586,13 @@ body.short #stickBase { scale: var(--hud); }
 /* touch areas split at the centre of the screen: left half = move stick only, right half = camera only */
 #stickZone, body.short #stickZone { left: 0; top: 40px; bottom: 0; width: 50%; height: auto; }
 #lookZone, body.short #lookZone { left: 50%; right: 0; top: 40px; bottom: 0; width: auto; }
+/* garage: which town a ride belongs to */
+.gcard { position: relative; }
+.gcard .gwhere { position: absolute; top: 2px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 7.5px; font-weight: 700; line-height: 1; padding: 2px 4px; border-radius: 999px; white-space: nowrap; }
+.gcard .gwhere.dune { background: #e6c48a; color: #5a3d12; }
+.gcard .gwhere.city { background: #8ecae6; color: #1d2433; }
+.gcard b { margin-top: 8px; }
+.gtown.dune { background: #e6c48a; color: #5a3d12; }
+.gwarn { margin: 6px 0 2px; font-size: 11.5px; line-height: 1.35; color: #ffd8a8; background: rgba(255,159,28,.14); border: 1px solid rgba(255,159,28,.4); border-radius: 10px; padding: 6px 8px; }
+.gbtn.dunebuy { background: linear-gradient(180deg, #f4b860, #d98a2b); }
+.gnote { margin: 0; font-size: 11px; color: #c9d3e3; text-align: center; }

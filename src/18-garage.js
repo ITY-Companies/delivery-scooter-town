@@ -61,7 +61,8 @@ function renderShop() {
   $('garageStrip').innerHTML = rides ? RIDE_ORDER.map(k => {
     const st = rideState(k), riding = players.length ? players.some(p => p.vk === k) : curRide() === k;
     const tag = riding ? '<em class="ok">Riding</em>' : st.owned ? '<em class="ok">✓ Owned</em>' : st.locked ? '<em>🔒</em>' : `<em>${money$(st.cost)}</em>`;
-    return `<button class="gcard ${k === gSel ? 'on' : ''} ${st.locked ? 'locked' : ''}" data-sel="${k}"><b>${rideIcon(k)}</b><span>${VEHICLES[k].name}</span>${tag}</button>`;
+    const where = st.w === 1 ? '<i class="gwhere dune">🏜️ Dune</i>' : '<i class="gwhere city">🏙️ City</i>';   // which town the ride is for
+    return `<button class="gcard ${k === gSel ? 'on' : ''} ${st.locked ? 'locked' : ''}" data-sel="${k}">${where}<b>${rideIcon(k)}</b><span>${VEHICLES[k].name}</span>${tag}</button>`;
   }).join('') : '';
   $('garagePanel').innerHTML = rides ? ridePanel(gSel) : gTab === 'upgrades' ? upgradesPanel() : townsPanel();
   $('garageStrip').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });   // keep the picked ride in view
@@ -78,11 +79,17 @@ function ridePanel(k) {
       if (on) return `<button class="gbtn done" disabled>✓ ${lbl}${here ? 'Riding' : `Your ride in ${town}`}</button>`;
       return `<button class="gbtn go" data-equip="${k}" data-p="${i}">${here ? `🛵 ${lbl}Ride it` : `${lbl}Use in ${town}`}</button>`;
     }).join('');
-  } else if (st.locked) btns = `<button class="gbtn" disabled>🔒 Unlock ${st.locked} first</button>`;
+  } else if (st.locked) {                                                // a Dune Town ride before Dune Town is bought: offer the map right here
+    const D = DISTRICTS[v.needs], poor = save.money < D.cost;
+    btns = `<button class="gbtn buy dunebuy" data-district="${v.needs}" ${poor ? 'disabled' : ''}>🏜️ Buy DUNE map · ${money$(D.cost)}</button>
+      <p class="gnote">${poor ? `🔒 Need ${money$(D.cost - save.money)} more. ` : ''}Unlocks Dune Town, its rides and a free 🛻 Old Truck.</p>`;
+  }
   else if (save.money < st.cost) btns = `<button class="gbtn" disabled>💰 ${money$(st.cost)} · need ${money$(st.cost - save.money)} more</button>`;
   else btns = `<button class="gbtn buy" data-buy="${k}">Buy for ${money$(st.cost)}</button>`;
   return `<div class="gname">${rideIcon(k)} ${v.name}</div>
-    <div class="gtown">${st.w === 1 ? '🏜️ Dune Town ride' : '🏙️ City ride'}${v.wheels4 ? ' · 4 wheels' : ''}</div>
+    <div class="gtown ${st.w === 1 ? 'dune' : ''}">${st.w === 1 ? '🏜️ Dune Town only' : '🏙️ City only'}${v.wheels4 ? ' · 4 wheels' : ''}</div>
+    ${st.w === 1 && curWorld() !== 1 ? '<p class="gwarn">🏜️ Made for sand: you can only ride it in Dune Town. In the city you keep your city ride.</p>' : ''}
+    ${st.w !== 1 && curWorld() === 1 ? '<p class="gwarn">🏙️ A city ride: you can only ride it in the city. In Dune Town you use a Dune Town ride.</p>' : ''}
     <p class="gdesc">${v.desc}</p>
     ${statBar('Speed', v.maxSpeed / 28, '#ff9f1c')}${statBar('Boxes', v.cap / 14, '#3fa7ff')}${statBar('Balance', v.stab / 1.7, '#7ee081')}
     <div class="gfacts"><span>📦 ${v.cap} boxes</span><span>${v.tank ? `⛽ ${v.tank} L tank` : '🚲 pedal power'}</span></div>
