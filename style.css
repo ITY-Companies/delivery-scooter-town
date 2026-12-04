@@ -705,3 +705,6 @@ body.showroom #eventBanner { top: 60px; }   /* (purchase messages below the Shop
 .hcard em.pass { color: #e0b3ff; }
 .gbtn.passgo { background: linear-gradient(180deg, #c77dff, #7b2cbf); }
 .mpass { background: linear-gradient(180deg, #c77dff, #7b2cbf); color: #fff; border: 2px solid #fff; }
+
+/* main menu: the ride name sits at the top centre */
+.mride { top: 12px; bottom: auto; transform: translateX(-50%); white-space: nowrap; }
