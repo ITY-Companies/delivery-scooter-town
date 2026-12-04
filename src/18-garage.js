@@ -202,8 +202,8 @@ function renderStyle() {
   if (ITEM_SLOTS[styleTab]) {
     const slot = styleTab, L = ITEM_SLOTS[slot];
     const items = Object.entries(L).filter(([k]) => shop || owned(slot, k));
-    html += `<p class="gdesc">${shop ? (slot === 'hat' ? 'Helmet styles. 🎨 ones take your helmet colour.' : 'A suit changes your whole outfit. Ones marked with a helmet match it as a set.') + ' Tap to try it on.'
-      : `Your ${slot === 'hat' ? 'helmets' : 'suits'}. Tap to wear.`}</p>
+    html += `<p class="gdesc">${shop ? (slot === 'hat' ? 'Helmet styles. 🎨 ones take your helmet colour.' : 'A suit changes your whole outfit. Ones marked with a helmet match it as a set.') + ` ${TAP} to try it on.`
+      : `Your ${slot === 'hat' ? 'helmets' : 'suits'}. ${TAP} to wear.`}</p>
       <div class="hgrid"><button class="hcard ${cos[slot] == null ? 'on' : ''}" data-style="${slot}" data-c="default"><i>${slot === 'hat' ? '⛑️' : '🧥'}</i><b>Classic</b><em class="ok">${cos[slot] == null ? '✓ Wearing' : 'Free'}</em></button>`;
     for (const [k, it] of items) {
       const on = cos[slot] === k, mine = owned(slot, k);
@@ -220,7 +220,7 @@ function renderStyle() {
     }
     if (!shop) html += (items.length ? '' : `<p class="gdesc empty">You don't own any ${slot === 'hat' ? 'helmet styles' : 'suits'} yet.</p>`) + toShop(slot === 'hat' ? 'helmets' : 'suits');
   } else {
-    html += `<p class="gdesc">${shop ? 'Tap a colour to try it on.' : 'Your colours. Tap to use.'}</p>`;
+    html += `<p class="gdesc">${shop ? `${TAP} a colour to try it on.` : `Your colours. ${TAP} to use.`}</p>`;
     for (const [slot, S] of Object.entries(STYLE)) {
       const sw = S.opts.filter(c => shop || owned(slot, c)).map(c => {
         const on = cos[slot] === c;

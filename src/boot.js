@@ -39,6 +39,7 @@ const AFTER_MODELS = [
   '20-startup.js',         // build the town, Solo / Co-op buttons, first-play tutorial
   '21-effects.js',         // interior lights, exhaust smoke
   '22-menu.js',            // main menu lobby, records, How to play, pause menu
+  '24-online.js',          // 🌐 online servers: create / join, friends riding in your town
   '23-main-loop.js',       // update(), render(), the frame loop (starts it, so it loads last), debug hook
 ];
 

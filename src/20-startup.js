@@ -34,11 +34,11 @@ document.getElementById('coopBtn').onclick = () => startGame(2);
 
 // ---------- first-play tutorial: one guided delivery ----------
 const TUT = [
-  { text: () => `👋 Welcome! Tap <b>📋 Tasks</b> at the top and take an order`, done: p => orders.some(o => o.takenBy?.has(0)) },
+  { text: () => `👋 Welcome! ${TOUCH ? 'Tap <b>📋 Tasks</b> at the top' : 'Press <kbd>T</kbd> (or click <b>📋 Tasks</b>)'} and take an order`, done: p => orders.some(o => o.takenBy?.has(0)) },
   { text: () => `🗺️ Follow the route on the map to the glowing restaurant and stop in its orange ring`, done: p => p.state === 'foot' || p.zone?.type === 'park' },
   { text: () => `🚶 Hop off (${TOUCH ? '🛵 button' : '<kbd>F</kbd>'}) and walk inside to the counter to grab the boxes`, done: p => p.held.length > 0 || p.stack.length > 0 },
   { text: () => `📦 Carry them back to your ride and hop on (${TOUCH ? '🛵' : '<kbd>F</kbd>'})`, done: p => p.state === 'ride' && p.stack.length > 0 },
-  { text: () => `🏠 Ride to the customer's coloured ring. Lean ${TOUCH ? '◀ ▶' : '<kbd>Q</kbd> <kbd>E</kbd>'} to keep the tower straight. Fast + careful = ⭐⭐⭐`, done: p => save.total >= 1 },
+  { text: () => `🏠 Ride to the customer's coloured ring. ${TOUCH ? 'Steer with your left thumb and lean ◀ ▶' : 'Drive with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> and lean <kbd>Q</kbd> <kbd>E</kbd>'} to keep the tower straight. Fast + careful = ⭐⭐⭐`, done: p => save.total >= 1 },
 ];
 let tutStep = 0, tutShown = -1;
 const coachEl = document.getElementById('coach');

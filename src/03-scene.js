@@ -1,7 +1,12 @@
 'use strict';
-// ---------- touch / phone detection (?touch=1 forces it on, ?touch=0 off) ----------
+// ---------- phone or PC? (?touch=1 forces the phone controls, ?touch=0 the keyboard ones) ----------
+// Phones and tablets (a finger is the main pointer) get the touch buttons; a PC with a mouse gets keyboard controls,
+// no on-screen buttons and keyboard instructions. A touchscreen laptop counts as a PC (its main pointer is the mouse).
 const touchParam = new URLSearchParams(location.search).get('touch');
-const TOUCH = touchParam !== '0';   // phone-first: always the phone layout + touch controls (?touch=0 = keyboard-only layout)
+const isPhoneLike = () => matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+  || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));   // iPads that say they're a Mac
+const TOUCH = touchParam === '1' || (touchParam !== '0' && isPhoneLike());
+const TAP = TOUCH ? 'Tap' : 'Click';                                    // instructions say tap on phones, click on PC
 document.body.classList.toggle('touch', TOUCH);
 if (TOUCH) document.getElementById('shopBtn').textContent = '🛒 Shop';
 

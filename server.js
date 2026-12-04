@@ -1,7 +1,7 @@
 'use strict';
 // ---- Stack & Dash: web hosting entry point ----
 // The GoDaddy Node.js Hosting app behind the game's itywebsites.com address (same set-up as the other ITY games).
-// The game is a static site; this only serves its files. Dependency-free: Node's own http/fs/path.
+// It serves the game's files (Node's own http/fs/path) and runs the online rooms on /online (online-server.js, needs `ws`).
 //
 //   npm start          (or: node server.js [port])
 //
@@ -11,6 +11,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { attachOnline } = require('./online-server');
 
 const PORT = Number(process.argv[2] || process.env.PORT || 8080);       // GoDaddy injects PORT
 const HOST = process.env.HOST || '0.0.0.0';
@@ -71,5 +72,7 @@ const server = http.createServer((req, res) => {
     fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
   });
 });
+
+attachOnline(server);                                                    // 🌐 online rooms: ws(s)://<this host>/online
 
 server.listen(PORT, HOST, () => console.log(`Stack & Dash on http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`));

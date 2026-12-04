@@ -751,3 +751,46 @@ body.showroom #eventBanner { top: 60px; }   /* (purchase messages below the Shop
 /* logo: Stack & Dash, the & in yellow */
 .mlogo .l1 { font-size: 17px; }
 .mlogo .l2 i { font-style: normal; color: #ffd23f; }
+
+/* keyboard keys in the instructions, and bits only shown on PC */
+kbd { display: inline-block; min-width: 1.5em; padding: 0 5px; margin: 0 1px; border-radius: 5px; background: #fff; color: #1d2433; border-bottom: 2px solid #8d99ae;
+  font: 700 .85em/1.45 inherit; text-align: center; }
+body.touch .keysonly-i { display: none; }
+
+/* ---------- 🌐 online ---------- */
+.mrow2 { display: flex; gap: 6px; }
+.mrow2 > button { flex: 1; }
+.onlinebtn { background: #9b5de5; }
+#onlinePop { z-index: 12; }
+.onlinecard { max-width: 640px; padding: 0 !important; overflow: auto; }
+.onstatus { font-size: 13px; opacity: .9; }
+.onbody { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.onnote { padding: 18px; font-size: 15px; line-height: 1.4; }
+.onname { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.onlinecard input:not([type]) , .onlinecard input[maxlength] { font: inherit; font-size: 15px; padding: 7px 10px; border-radius: 10px; border: 2px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1); color: #fff; min-width: 0; }
+.onname input { flex: 1; }
+.oncols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.onbox { background: rgba(255,255,255,.06); border: 2px solid rgba(255,255,255,.12); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
+.onbox h3 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+.oncode { text-transform: uppercase; letter-spacing: 6px; text-align: center; font-size: 22px !important; font-weight: 800; }
+.oncheck { font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.onsmall { font-size: 12px; opacity: .8; }
+.ongo { background: #2b9348; color: #fff; border: 2px solid #fff; border-radius: 12px; padding: 8px; font-weight: 800; font-size: 15px; }
+.onref { margin-left: auto; font-size: 12px; padding: 3px 10px; }
+.onlist { display: flex; flex-direction: column; gap: 6px; max-height: 150px; overflow: auto; }
+.onrow { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.07); border-radius: 10px; padding: 6px 8px; }
+.onrow b { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.onrow span { font-size: 12px; opacity: .85; white-space: nowrap; }
+.onrow button { background: #3fa7ff; color: #fff; border: 2px solid #fff; border-radius: 10px; padding: 4px 12px; font-weight: 800; }
+.onempty { font-size: 13px; opacity: .75; padding: 6px; }
+.pill.online { background: #9b5de5; color: #fff; }
+#onlineBar { min-width: min(440px, 92vw); position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 6; background: rgba(20,32,51,.94); color: #fff; border: 3px solid #fff;
+  border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; align-items: center; max-width: 92vw; }
+#onlineBar.hidden { display: none; }
+.onbarhead b { letter-spacing: 3px; font-size: 18px; color: #ffd23f; }
+.onbarhead small { opacity: .7; }
+.onwho { font-size: 13px; opacity: .9; text-align: center; }
+.onemotes { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.onemote { font-size: 24px; width: 46px; height: 46px; border-radius: 12px; background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.3); }
+#onlineLeave { background: #e63946; color: #fff; border: 2px solid #fff; border-radius: 12px; padding: 6px 14px; font-weight: 800; }
+@media (max-width: 560px) { .oncols { grid-template-columns: 1fr; } }

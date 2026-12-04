@@ -83,6 +83,7 @@ function frame(now) {
     if (slowmo > 0) { const k = slowmo / slowmoLen; slowmo -= dt; dt *= 1 - 0.55 * k * k; }   // starts at 45% speed, eases back to 100%
     update(dt);
   } else if (!started) { updateTraffic(dt); world.step(1 / 60, dt, 2); }
+  if (started) onlineFrame(Math.min(0.05, realDt));                     // 🌐 friends keep moving (also while paused)
   render();
 }
 applyGraphics();                                                        // saved graphics settings

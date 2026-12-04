@@ -9,3 +9,6 @@ tools/blender/previews/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# npm packages (GoDaddy installs them from package.json)
+node_modules/
