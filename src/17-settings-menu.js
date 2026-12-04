@@ -21,6 +21,7 @@ function applyGraphics() {
   scene.fog.near = settings.viewDist === 'far' ? 100 : settings.viewDist === 'near' ? 55 : 70;
   if (!events.rain) scene.fog.far = fogFar();
   document.getElementById('fps').classList.toggle('hidden', !settings.fps);
+  document.body.classList.toggle('steerbtns', settings.steer === 'buttons');   // touch: ◀ ▶ buttons instead of the joystick
 }
 function renderSettings() {
   document.getElementById('records').textContent = `🏅 Your records: ${save.total} deliveries · ⭐⭐⭐ ${save.stars3} perfect · 🔥 best combo ×${save.bestCombo} · 🤸 longest flight ${save.bestFlight.toFixed(1)} m · 💥 ${save.ragdolls} ragdolls`;

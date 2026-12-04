@@ -210,7 +210,7 @@ const streakMult = () => 1 + Math.min(save.streak, 10) * 0.05;
 
 // ---------- settings (saved on this device) ----------
 const SETTINGS_KEY = 'dst_settings_v1';
-const settings = { master: 0.8, engine: 0.7, sfx: 0.8, quality: 'medium', shadows: true, resScale: 1, viewDist: 'normal', fps: false, needs: 'full' };
+const settings = { master: 0.8, engine: 0.7, sfx: 0.8, quality: 'medium', shadows: true, resScale: 1, viewDist: 'normal', fps: false, needs: 'full', steer: 'stick' };
 try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch (e) { /* fresh settings */ }
 // survival needs ease in: gas after your 2nd delivery, hunger & energy after your 4th (and Settings can relax or switch them off)
 const fuelOn = () => settings.needs !== 'off' && save.total >= 2;

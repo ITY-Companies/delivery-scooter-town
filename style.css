@@ -503,3 +503,15 @@ body.short #stickKnob { width: 42px; height: 42px; margin: -21px 0 0 -21px; }
 body.short #camBtn { bottom: calc(env(safe-area-inset-bottom) + 104px); width: 46px; height: 36px; font-size: 14px; padding: 0; border-radius: 11px; }
 body.short #camBtn small { font-size: 7.5px; }
 body.short #lookZone { top: 40px; }
+
+/* ---------- gas / brake pedals + optional ◀ ▶ steering buttons (Settings -> Steering) ---------- */
+#tbtns { grid-template-columns: repeat(6, 32px) 64px; }
+body.short #tbtns { grid-template-columns: repeat(6, 23px) 52px; }
+.tb.brake { grid-column: 7; background: rgba(214,40,40,.85); }
+.tb.gas { grid-column: 7; background: rgba(43,147,72,.92); }
+#steerBtns { display: none; position: absolute; left: calc(env(safe-area-inset-left) + 10px); bottom: calc(env(safe-area-inset-bottom) + 10px); gap: 8px; pointer-events: auto; }
+body.steerbtns #steerBtns { display: flex; }
+body.steerbtns #stickZone { display: none; }
+.tb.steer { width: 84px; height: 78px; font-size: 30px; background: rgba(63,167,255,.85); }
+body.short #steerBtns { left: calc(env(safe-area-inset-left) + 8px); bottom: calc(env(safe-area-inset-bottom) + 8px); gap: 6px; }
+body.short .tb.steer { width: 64px; height: 56px; font-size: 22px; }
