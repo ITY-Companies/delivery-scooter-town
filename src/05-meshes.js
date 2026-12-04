@@ -60,7 +60,10 @@ function makeVehicleMesh(key, color) {
 // Built from simple shapes around the head: head centre at (0,0,0), skull radius ~0.21, face towards +z, top at y ~0.2.
 const HELMET_MATS = new Set(['Helmet', 'Label', 'Lens', 'Dark']);      // the rider model's classic helmet, its stripe, goggles + strap
 const GLASS = new THREE.MeshLambertMaterial({ color: 0xbfe6ff, transparent: true, opacity: 0.3, depthWrite: false });
-const VISOR = new THREE.MeshLambertMaterial({ color: 0x1c2a3a, flatShading: true, emissive: 0x0c1a2a });
+const VISOR = new THREE.MeshPhongMaterial({ color: 0x1a2533, specular: 0x8899aa, shininess: 90 });
+const GLINT = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 });
+const glossyCache = new Map();                                           // smooth, shiny paint (a real helmet, not low-poly facets)
+const glossy = c => { if (!glossyCache.has(c)) glossyCache.set(c, new THREE.MeshPhongMaterial({ color: c, specular: 0x666666, shininess: 70 })); return glossyCache.get(c); };
 function makeHat(kind, col = 0xff8c1a) {
   const g = new THREE.Group();
   const add = (geo, c, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, shadow = true) => {
@@ -74,27 +77,33 @@ function makeHat(kind, col = 0xff8c1a) {
   const dark = 0x1d2433;
   switch (kind) {
     case 'cyclist': {                                                    // long aero shell with vents and a little peak
-      add(dome(0.232, 0.52), col, 0, 0.02, -0.02).scale.set(1, 0.92, 1.22);
+      add(new THREE.SphereGeometry(0.232, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.52), glossy(col), 0, 0.02, -0.02).scale.set(1, 0.92, 1.22);
       for (const x of [-0.085, 0, 0.085]) add(box(0.035, 0.03, 0.26), dark, x, 0.225, -0.03);
       add(box(0.3, 0.025, 0.08), col, 0, 0.1, 0.22, -0.35);
       add(box(0.02, 0.2, 0.02), dark, 0.19, -0.08, 0.05, 0, 0, 0.15); add(box(0.02, 0.2, 0.02), dark, -0.19, -0.08, 0.05, 0, 0, -0.15);
       break;
     }
-    case 'moto': {                                                       // full-face helmet: shell, dark visor, chin bar
-      add(new THREE.SphereGeometry(0.258, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.8), col, 0, 0.02, 0);
-      const v = new THREE.Mesh(new THREE.SphereGeometry(0.266, 14, 6, Math.PI / 2 - 0.85, 1.7, 1.22, 0.55), VISOR); v.position.y = 0.02; g.add(v);
-      add(box(0.06, 0.018, 0.27), 0xf1f1f1, 0, 0.27, -0.02);                   // racing stripe
-      add(box(0.18, 0.05, 0.03), dark, 0, -0.14, 0.235);                        // chin vent
+    case 'moto': {                                                       // full-face helmet: glossy round shell, wide dark visor, rim
+      const shell = new THREE.Group(); shell.position.y = 0.01; shell.scale.set(0.97, 1.0, 1.1); g.add(shell);
+      const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.255, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.8), glossy(col)); s1.castShadow = true; shell.add(s1);
+      const v = new THREE.Mesh(new THREE.SphereGeometry(0.259, 24, 8, Math.PI / 2 - 0.95, 1.9, 1.12, 0.66), VISOR); shell.add(v);
+      const vr = new THREE.Mesh(new THREE.SphereGeometry(0.261, 24, 2, Math.PI / 2 - 0.55, 0.5, 1.2, 0.08), GLINT); shell.add(vr);   // light glint on the visor
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.022, 8, 24), glossy(0x16161d)); rim.rotation.x = Math.PI / 2; rim.position.y = -0.195; shell.add(rim);
+      for (const sd of [1, -1]) {                                        // visor hinges
+        const h = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 12), glossy(0x2b2d42)); h.rotation.z = Math.PI / 2; h.position.set(sd * 0.248, 0.03, 0.06); shell.add(h);
+      }
+      const chin = new THREE.Mesh(boxGeo(0.12, 0.035, 0.03), glossy(0x16161d)); chin.position.set(0, -0.13, 0.225); chin.rotation.x = 0.5; shell.add(chin);   // chin vent
+      const sp = new THREE.Mesh(boxGeo(0.16, 0.03, 0.07), glossy(col)); sp.position.set(0, 0.16, -0.235); sp.rotation.x = 0.6; shell.add(sp);   // rear spoiler
       break;
     }
     case 'bavarian': {                                                   // green felt alpine hat, cord band and a feather tuft
       const felt = 0x2f5d3a;
-      add(cyl(0.3, 0.3, 0.02, 18), felt, 0, 0.15, 0);
-      add(cyl(0.14, 0.19, 0.17, 12), felt, 0, 0.245, 0);
-      add(cyl(0.193, 0.197, 0.04, 12), 0x3b2a1a, 0, 0.18, 0);
-      add(box(0.1, 0.02, 0.2), 0x264d30, 0, 0.33, 0);                          // the pinched top
-      add(cone(0.04, 0.18, 6), 0xe8e0cf, 0.16, 0.29, -0.04, 0, 0, -0.35);      // gamsbart tuft
-      add(cone(0.018, 0.2, 5), 0xd62828, 0.13, 0.3, -0.08, 0.2, 0, -0.5);      // red feather
+      add(cyl(0.32, 0.32, 0.02, 20), felt, 0, 0.095, 0).scale.set(1, 1, 1.08);
+      add(cyl(0.155, 0.215, 0.19, 14), felt, 0, 0.19, 0);
+      add(cyl(0.212, 0.218, 0.045, 14), 0x3b2a1a, 0, 0.12, 0);
+      add(box(0.11, 0.02, 0.22), 0x264d30, 0, 0.285, 0);                       // the pinched top
+      add(cone(0.04, 0.18, 6), 0xe8e0cf, 0.17, 0.24, -0.05, 0, 0, -0.35);      // gamsbart tuft
+      add(cone(0.018, 0.2, 5), 0xd62828, 0.14, 0.25, -0.09, 0.2, 0, -0.5);     // red feather
       break;
     }
     case 'viking': {                                                     // iron dome, bronze bands, nose guard and two horns
@@ -122,35 +131,36 @@ function makeHat(kind, col = 0xff8c1a) {
       add(box(0.14, 0.03, 0.03), 0xffd23f, 0.16, -0.1, 0.12, 0, 0.7, 0);       // tube to the mouth
       break;
     }
-    case 'chef': {                                                       // tall puffy toque
+    case 'chef': {                                                       // tall puffy toque, band round the forehead
       const w = 0xf7f7f7;
-      add(cyl(0.205, 0.205, 0.11, 14), w, 0, 0.16, 0);
-      add(ball(0.2), w, 0, 0.33, 0).scale.set(1, 0.85, 1);
-      for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; add(ball(0.09, 8, 6), w, Math.cos(a) * 0.13, 0.4, Math.sin(a) * 0.13); }
+      add(cyl(0.218, 0.214, 0.15, 16), w, 0, 0.11, 0);
+      add(ball(0.21, 14, 10), w, 0, 0.28, 0).scale.set(1, 0.8, 1);
+      for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; add(ball(0.09, 8, 6), w, Math.cos(a) * 0.13, 0.35, Math.sin(a) * 0.13); }
       break;
     }
-    case 'cowboy': {                                                     // brown hat, curled brim
+    case 'cowboy': {                                                     // brown hat, brim curled up at the sides
       const leather = 0x8b5a2b;
-      add(cyl(0.3, 0.3, 0.022, 18), leather, 0, 0.15, 0).scale.set(1, 1, 0.95);
-      for (const sd of [1, -1]) add(box(0.1, 0.022, 0.34), leather, sd * 0.325, 0.175, 0, 0, 0, sd * 0.6);   // brim curled up at the sides
-      add(cyl(0.15, 0.19, 0.18, 10), leather, 0, 0.25, 0);
-      add(cyl(0.192, 0.196, 0.04, 10), 0x3b2418, 0, 0.18, 0);
-      add(box(0.06, 0.03, 0.3), 0x6e4420, 0, 0.34, 0);                          // the crease on top
+      add(cyl(0.32, 0.32, 0.022, 20), leather, 0, 0.095, 0).scale.set(1, 1, 1.05);
+      for (const sd of [1, -1]) add(box(0.1, 0.022, 0.36), leather, sd * 0.345, 0.12, 0, 0, 0, sd * 0.6);
+      add(cyl(0.16, 0.218, 0.21, 12), leather, 0, 0.2, 0);
+      add(cyl(0.216, 0.222, 0.045, 12), 0x3b2418, 0, 0.125, 0);
+      add(box(0.06, 0.03, 0.3), 0x6e4420, 0, 0.305, 0);                         // the crease on top
       break;
     }
-    case 'pirate': {                                                     // tricorn with a skull
-      add(cyl(0.34, 0.34, 0.11, 3), 0x1d1d22, 0, 0.2, 0);
-      add(dome(0.2, 0.5), 0x1d1d22, 0, 0.22, 0);
-      add(new THREE.TorusGeometry(0.335, 0.012, 4, 3), 0xffd23f, 0, 0.255, 0, Math.PI / 2, 0, Math.PI / 2);   // gold trim
-      add(ball(0.045, 8, 6), 0xf4f4f4, 0, 0.27, 0.3);
-      add(box(0.11, 0.02, 0.02), 0xf4f4f4, 0, 0.21, 0.31, 0, 0, 0.6); add(box(0.11, 0.02, 0.02), 0xf4f4f4, 0, 0.21, 0.31, 0, 0, -0.6);
+    case 'pirate': {                                                     // tricorn with a skull, pulled down to the eyebrows
+      add(dome(0.222, 0.5), 0x1d1d22, 0, 0.04, 0);
+      add(cyl(0.36, 0.36, 0.09, 3), 0x1d1d22, 0, 0.13, 0);
+      add(new THREE.TorusGeometry(0.355, 0.012, 4, 3), 0xffd23f, 0, 0.18, 0, Math.PI / 2, 0, Math.PI / 2);   // gold trim
+      add(ball(0.045, 8, 6), 0xf4f4f4, 0, 0.2, 0.3);
+      add(box(0.11, 0.02, 0.02), 0xf4f4f4, 0, 0.14, 0.31, 0, 0, 0.6); add(box(0.11, 0.02, 0.02), 0xf4f4f4, 0, 0.14, 0.31, 0, 0, -0.6);
       break;
     }
-    case 'party': {                                                      // striped cone (base y 0.18, tip 0.54) with a pompom
-      add(cone(0.13, 0.36, 12), col, 0, 0.36, 0);
-      const r = y => 0.13 * (0.54 - y) / 0.36 + 0.006;
-      for (const y of [0.25, 0.37]) add(cyl(r(y + 0.016), r(y - 0.016), 0.032, 12), 0xffffff, 0, y, 0);
-      add(ball(0.05, 8, 6), 0xffffff, 0, 0.55, 0);
+    case 'party': {                                                      // striped cone (base y 0.12, tip 0.5) with a pompom
+      add(cone(0.15, 0.38, 14), col, 0, 0.31, 0);
+      const r = y => 0.15 * (0.5 - y) / 0.38 + 0.006;
+      for (const y of [0.21, 0.33]) add(cyl(r(y + 0.016), r(y - 0.016), 0.032, 14), 0xffffff, 0, y, 0);
+      add(ball(0.05, 8, 6), 0xffffff, 0, 0.51, 0);
+      add(box(0.01, 0.26, 0.01), 0xffffff, 0.15, -0.02, 0.08, 0, 0, 0.3);      // elastic
       break;
     }
     case 'astronaut': {                                                  // glass bubble with a white collar and a light
@@ -161,17 +171,17 @@ function makeHat(kind, col = 0xff8c1a) {
       add(ball(0.03, 8, 6), 0xff5a5f, -0.14, 0.41, -0.12, 0, 0, 0, false);
       break;
     }
-    case 'crown': {                                                      // gold crown with jewels on a red velvet cap
+    case 'crown': {                                                      // gold crown with jewels on a red velvet cap, sat down round the head
       const gold = 0xffc83d;
-      add(dome(0.17, 0.5), 0xb5172a, 0, 0.19, 0);
-      add(new THREE.CylinderGeometry(0.19, 0.18, 0.09, 14, 1, true), mat(gold, { side: THREE.DoubleSide }), 0, 0.22, 0);
+      add(dome(0.205, 0.5), 0xb5172a, 0, 0.05, 0);
+      add(new THREE.CylinderGeometry(0.228, 0.218, 0.11, 16, 1, true), mat(gold, { side: THREE.DoubleSide }), 0, 0.1, 0);
       for (let i = 0; i < 6; i++) {
         const a = i / 6 * Math.PI * 2;
-        add(cone(0.04, 0.1, 5), gold, Math.sin(a) * 0.18, 0.31, Math.cos(a) * 0.18);
-        add(ball(0.018, 6, 4), 0xffffff, Math.sin(a) * 0.18, 0.37, Math.cos(a) * 0.18, 0, 0, 0, false);
+        add(cone(0.045, 0.1, 5), gold, Math.sin(a) * 0.222, 0.2, Math.cos(a) * 0.222);
+        add(ball(0.018, 6, 4), 0xffffff, Math.sin(a) * 0.222, 0.26, Math.cos(a) * 0.222, 0, 0, 0, false);
       }
-      add(ball(0.03, 8, 6), 0xe63946, 0, 0.22, 0.19); add(ball(0.025, 8, 6), 0x3a86ff, 0.12, 0.22, 0.145); add(ball(0.025, 8, 6), 0x2a9d8f, -0.12, 0.22, 0.145);
-      add(ball(0.035, 8, 6), gold, 0, 0.36, 0);
+      add(ball(0.032, 8, 6), 0xe63946, 0, 0.1, 0.235); add(ball(0.026, 8, 6), 0x3a86ff, 0.14, 0.1, 0.185); add(ball(0.026, 8, 6), 0x2a9d8f, -0.14, 0.1, 0.185);
+      add(ball(0.035, 8, 6), gold, 0, 0.27, 0);
       break;
     }
   }
