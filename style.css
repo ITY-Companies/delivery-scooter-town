@@ -463,3 +463,43 @@ button.back { background: #ffd23f; color: #1d2433; border: 2px solid #fff; borde
 .hcard em { font-style: normal; font-size: 10px; color: #ffd23f; }
 .hcard em.ok { color: #7ee081; }
 .hcard.on { border-color: #ffd23f; background: rgba(255,210,63,.25); }
+
+/* =====================================================================
+   COMPACT PHONE HUD. The game is always drawn on a phone-size landscape screen (390 units tall, see 03-scene.js),
+   so the in-game HUD is kept small to leave the middle of the screen for the road.
+   ===================================================================== */
+body.short #topbar { top: calc(env(safe-area-inset-top) + 5px); gap: 4px; flex-wrap: nowrap; }
+body.short .pill { font-size: 10.5px; padding: 3px 8px; box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+body.short .pill.btn.task .badge, body.short .pill .badge { transform: scale(.8); }
+body.short #eventBanner { top: 30px; font-size: 11.5px; padding: 4px 10px; }
+body.short #coach { top: 30px; font-size: 11px; padding: 3px 6px 3px 7px; gap: 6px; max-width: 54%; border-width: 2px; border-radius: 12px; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+body.short #coach .cstep { font-size: 10px; padding: 1px 6px; }
+body.short #coach button { font-size: 10.5px; padding: 4px 8px; }
+body.short .ppanel .info { top: 30px; width: 142px; gap: 3px; font-size: 10px; }
+body.short .ppanel .tagp { padding: 2px 7px; border-radius: 8px; box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+body.short .ppanel .balance { height: 15px; border-width: 2px; }
+body.short .ppanel .needle { top: -4px; height: 19px; width: 4px; margin-left: -2px; }
+body.short .ppanel .ballbl { font-size: 8.5px; padding: 0 5px; }
+body.short .ocard { font-size: 9.5px; padding: 2px 5px; border-left-width: 5px; }
+body.short .ppanel .minimap { top: 30px; width: 100px; height: 100px; border-width: 3px; }
+body.short .ppanel .dash { gap: 2px; bottom: calc(env(safe-area-inset-bottom) + 4px); }
+body.short .ppanel .gauge { width: 128px; height: 67px; }
+body.short .ppanel .needs { width: 128px; padding: 2px 7px; gap: 1px; border-radius: 9px; }
+body.short .ppanel .need { font-size: 9px; gap: 4px; }
+body.short .ppanel .need b { width: 20px; }
+body.short .ppanel .nbar { height: 5px; }
+body.short .ppanel .prompt { bottom: 96px; font-size: 11px; padding: 6px 10px; max-width: 46%; }
+body.short .ppanel .prompt b { font-size: 12.5px; }
+body.short .ppanel .toasts { top: 22%; }
+body.short .toast { font-size: 18px; }
+body.short .toast.small { font-size: 14px; }
+body.short .ppanel .crash { font-size: 14px; }
+body.short #tbtns { grid-template-columns: repeat(6, 23px); gap: 5px; right: calc(env(safe-area-inset-right) + 8px); bottom: calc(env(safe-area-inset-bottom) + 8px); }
+body.short .tb { height: 40px; font-size: 16px; border-radius: 13px; box-shadow: 0 3px 0 rgba(0,0,0,.25); }
+body.short .tb small { font-size: 7.5px; }
+body.short .tb.lean { height: 50px; font-size: 20px; }
+body.short #stickBase { left: calc(env(safe-area-inset-left) + 72px); top: calc(100% - 72px); width: 92px; height: 92px; margin: -46px 0 0 -46px; border-width: 2px; }
+body.short #stickKnob { width: 42px; height: 42px; margin: -21px 0 0 -21px; }
+body.short #camBtn { bottom: calc(env(safe-area-inset-bottom) + 104px); width: 46px; height: 36px; font-size: 14px; padding: 0; border-radius: 11px; }
+body.short #camBtn small { font-size: 7.5px; }
+body.short #lookZone { top: 40px; }
