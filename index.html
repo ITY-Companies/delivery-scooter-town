@@ -21,12 +21,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
 <!-- RELEASE VERSION: when you publish an update, change ?v= here AND on src/boot.js at the bottom (players then get fresh files) -->
-<link rel="stylesheet" href="style.css?v=1.5.0">
+<link rel="stylesheet" href="style.css?v=1.7.0">
 </head>
 <body>
-<script>/* show phone controls on the title screen before the 3D models finish loading (game.js re-checks) */
+<script>/* phone or PC? decided before anything draws (03-scene.js uses the same test). ?touch=1 / ?touch=0 force it */
 (function () { var t = new URLSearchParams(location.search).get('touch');
-  if (t !== '0') document.body.classList.add('touch'); })();   // phone layout by default</script>
+  if (t === '1' || (t !== '0' && (matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent))))) document.body.classList.add('touch'); })();</script>
 <div id="topbar" class="hidden">
   <div class="pill" id="clock">☀️ 09:00</div>
   <div class="pill" id="money">💰 $0</div>
@@ -35,8 +35,15 @@
   <div class="pill btn task" id="taskBtn">📋 Tasks <span class="keyhint">[T]</span><span class="badge hidden" id="taskBadge">0</span></div>
   <div class="pill btn bag" id="bagBtn">🎒 <span id="bagCount">0</span><span class="keyhint"> [G]</span></div>
   <div class="pill btn" id="shopBtn">🛒 Shop [B]</div>
+  <div class="pill btn online hidden" id="onlinePill" title="Online server: emotes, players, leave"><span id="onlinePillText">🌐</span></div>
   <div class="pill btn gear" id="settingsBtn" title="Settings">⚙️</div>
   <div class="pill btn gear" id="pauseBtn" title="Pause (Esc)">⏸</div>
+</div>
+<div id="onlineBar" class="hidden">
+  <div class="onbarhead">🌐 Server code <b id="onlineBarCode"></b> <small>(friends join with this)</small></div>
+  <div id="onlineWho" class="onwho"></div>
+  <div id="onlineEmotes" class="onemotes"></div>
+  <button id="onlineLeave">🚪 Leave server</button>
 </div>
 <div id="fps" class="hidden"></div>
 <div id="eventBanner" class="hidden"></div>
@@ -69,7 +76,10 @@
     <div id="loadStatus" class="loadstatus" role="status">Loading the town… <span id="loadPct">0%</span><div class="loadbar"><i id="loadBar"></i></div></div>
     <button id="mapBtn" class="mapbtn"><b id="mapIcon">🏙️</b><span>Map</span><small id="mapName">City</small></button>
     <button id="soloBtn" class="playbtn" disabled>▶ PLAY<small id="menuPlaySub">Downtown</small></button>
-    <button id="coopBtn" class="coopbtn" disabled>👥 Co-op</button>
+    <div class="mrow2">
+      <button id="coopBtn" class="coopbtn" disabled>👥 Co-op</button>
+      <button id="onlineBtn" class="coopbtn onlinebtn" disabled>🌐 Online</button>
+    </div>
   </div>
   <div class="menufoot" id="menuVersion"></div>
 </div>
@@ -91,12 +101,14 @@
       <div><b>👆 Tap</b><br>📋 Tasks (top) to pick your jobs · 🎒 bag for snacks<br>Tap a menu option to buy food or sleep<br>🛒 Shop button at the top</div>
     </div>
     <div class="controls keysonly">
-      <div><b>Player 1</b><br>W A S D drive / walk (or arrows in solo)<br>Q / E lean the stack<br>F = hop off / on your ride<br>1 2 3 = buy / use (food, bed)<br>Space = yeet yourself · R = reset / tow</div>
-      <div><b>Player 2</b><br>I J K L or arrows drive / walk<br>U / O or , / . lean<br>H = hop off / on<br>8 9 0 = buy / use<br>Right Shift = yeet · P = reset / tow</div>
-      <div><b>Everyone</b><br>T = tasks · G = snack bag · B = shop &amp; garage<br>C = camera view · drag the mouse on the right to look<br>Gamepads: stick, RT/LT, LB/RB lean,<br>X hop off/on, B/D-pad buy, Y yeet</div>
+      <div><b>⌨️ Keyboard</b><br><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: drive / walk<br><kbd>Q</kbd> <kbd>E</kbd> lean the stack against the wobble<br><kbd>F</kbd> hop off / on your ride<br><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> buy / use (food, bed)<br><kbd>Space</kbd> yeet yourself · <kbd>R</kbd> reset / tow</div>
+      <div><b>🖱️ Mouse &amp; menus</b><br>Drag the mouse to look around<br><kbd>T</kbd> tasks · <kbd>G</kbd> snack bag · <kbd>B</kbd> shop<br><kbd>C</kbd> camera view · <kbd>Esc</kbd> pause<br>🎮 Gamepad: stick to drive, RT / LT gas and brake, LB / RB lean, X hop off / on, Y yeet</div>
+      <div><b>👥 Co-op (Player 2)</b><br><kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> drive · <kbd>U</kbd> <kbd>O</kbd> lean<br><kbd>H</kbd> hop off / on · <kbd>8</kbd> <kbd>9</kbd> <kbd>0</kbd> buy / use<br>Right <kbd>Shift</kbd> yeet · <kbd>P</kbd> reset / tow</div>
     </div>
+    <h3>🌐 Online with friends</h3>
+    <p>Main menu → <b>🌐 Online</b>. <b>Create server</b> and share its 4-letter code, or join a friend's code or a public server from the list. You ride in the same town and see each other; tap the 🌐 pill at the top for emotes or to leave.</p>
     <h3>📦 Deliveries</h3>
-    <p>Open <b>📋 Tasks</b> and take an order. Follow the route on the minimap to the glowing restaurant, park in its orange ring, hop off and walk inside to the counter to grab the boxes. Carry them to your ride, hop on, and ride to the customer's coloured ring.</p>
+    <p>Open <b>📋 Tasks</b><span class="keysonly-i"> (<kbd>T</kbd>)</span> and take an order. Follow the route on the minimap to the glowing restaurant, park in its orange ring, hop off and walk inside to the counter to grab the boxes. Carry them to your ride, hop on, and ride to the customer's coloured ring.</p>
     <p>Taller stacks pay more but wobble more: lean against the sway to keep the tower up. Fast, careful and crash-free deliveries earn ⭐⭐⭐, and good deliveries in a row build a 🔥 combo that multiplies your pay.</p>
     <h3>🍔 Look after yourself</h3>
     <p>Your rider gets <b>hungry</b> and <b>tired</b>, and your ride burns <b>gas</b>. Hungry riders are slow, tired riders drift and wobble, and if either bar hits zero you pass out. Eat at food stalls or at home, sleep in your bed at home, and refuel at gas stations. Carry snacks in your 🎒 bag for long trips.</p>
@@ -198,6 +210,36 @@
   <div class="gstrip" id="garageStrip"></div>
 </div>
 
+<div id="onlinePop" class="overlay hidden">
+  <div class="card onlinecard">
+    <div class="sethead"><h2>🌐 Play online</h2><span id="onlineStatus" class="onstatus"></span><span class="spacer"></span><button id="closeOnline">Close</button></div>
+    <div id="onlineNoServer" class="onnote hidden">Online play needs the game's own server. Play Stack &amp; Dash from its ITY website address to ride with friends.</div>
+    <div id="onlineBody" class="onbody">
+      <label class="onname">Your name <input id="onlineName" maxlength="16" placeholder="Rider" autocomplete="off"></label>
+      <section class="onbox">
+        <h3>📋 Servers <button id="onlineRefresh" class="onref">↻ Refresh</button></h3>
+        <div id="onlineList" class="onlist"></div>
+      </section>
+      <div class="oncols">
+        <section class="onbox">
+          <h3>➕ Create server</h3>
+          <input id="onlineServerName" maxlength="24" autocomplete="off">
+          <label class="oncheck"><input type="checkbox" id="onlinePublic" checked> Public (shows in the list)</label>
+          <div class="onsmall">Map: <b id="onlineMap"></b> (change it with the Map button)</div>
+          <button id="onlineCreate" class="ongo">Create &amp; play</button>
+        </section>
+        <section class="onbox">
+          <h3>🔑 Join with code</h3>
+          <input id="onlineCode" maxlength="4" placeholder="ABCD" autocomplete="off" class="oncode">
+          <button id="onlineJoinBtn" class="ongo">Join</button>
+          <div class="onsmall">Ask your friend for their 4-letter server code.</div>
+        </section>
+      </div>
+      <div class="onsmall">Everyone keeps their own orders and money. You see each other ride around town and can send emotes. Up to 8 players.</div>
+    </div>
+  </div>
+</div>
+
 <div id="passPop" class="overlay hidden">
   <div class="card passbox">
     <div class="sethead">
@@ -263,7 +305,7 @@ window.DST_LOAD = (function () {
   function done() {
     ready = true;
     $('loadStatus').classList.add('hidden');
-    $('soloBtn').disabled = false; $('coopBtn').disabled = false;
+    $('soloBtn').disabled = false; $('coopBtn').disabled = false; $('onlineBtn').disabled = false;
   }
   function fail(msg) {
     if (ready || failed) return;
@@ -280,6 +322,6 @@ window.DST_LOAD = (function () {
   addEventListener('unhandledrejection', function (e) { if (!ready) fail(e.reason && e.reason.message || e.reason); });
   return { progress: progress, done: done, fail: fail };
 })();</script>
-<script type="module" src="src/boot.js?v=1.5.0" onerror="DST_LOAD.fail('Could not download the game code')"></script>
+<script type="module" src="src/boot.js?v=1.7.0" onerror="DST_LOAD.fail('Could not download the game code')"></script>
 </body>
 </html>

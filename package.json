@@ -1,13 +1,16 @@
 {
   "name": "stack-and-dash",
-  "version": "1.5.0",
+  "version": "1.7.0",
   "private": true,
-  "description": "Stack & Dash browser game: hosting entry point for GoDaddy Node.js Hosting, the same set-up as the other ITY games. The game is a static Three.js site; server.js only serves its files and has no dependencies.",
+  "description": "Stack & Dash browser game: hosting entry point for GoDaddy Node.js Hosting, the same set-up as the other ITY games. The game is a static Three.js site; server.js serves its files and runs the online rooms (online-server.js, using ws).",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js 8123"
   },
   "engines": {
     "node": ">=22"
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
   }
 }

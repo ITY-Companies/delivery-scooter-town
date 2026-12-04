@@ -142,7 +142,7 @@ pauseEl.addEventListener('click', e => {
 // Quitting needs a second tap (no accidental quits). The page reloads into the main menu; the save is already stored.
 quitBtn.addEventListener('click', () => {
   if (!quitArmT) {
-    quitBtn.classList.add('confirm'); quitBtn.textContent = '🏠 Tap again to quit';
+    quitBtn.classList.add('confirm'); quitBtn.textContent = `🏠 ${TAP} again to quit`;
     quitArmT = setTimeout(disarmQuit, 3000);
     return;
   }
@@ -151,6 +151,7 @@ quitBtn.addEventListener('click', () => {
 });
 // Esc: close How to play / Settings first, then open or close the pause menu. Returns true if it used the key.
 function handleMenuEscape() {
+  if (typeof onlineOpen !== 'undefined' && onlineOpen) { toggleOnline(false); return true; }
   if (howtoOpen) { toggleHowto(false); return true; }
   if (mapOpen) { toggleMap(false); return true; }
   if (passOpen) { togglePass(false); if (!started) renderMenu(); return true; }
