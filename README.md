@@ -53,6 +53,15 @@ The first town is the beginner town. Once you've saved up, buy the **Dune Town**
 - **Suspension:** on the 4-wheelers the wheels stay on the ground while the body, driver and cargo bed ride on springs. Lean left or right (◀ ▶ / Q E) and the truck leans with you. It also rolls out of hard corners, squats when you accelerate, dives when you brake, and bounces after kerbs, bumps and dune landings.
 - They drive like the rides you know, with 4 wheels: the whole ride doesn't tip over like a bike, the front wheels steer, and the driver sits in the cab with both hands on the steering wheel. Balance still matters: your box tower sways on the bed and falls off in hard turns and bumps. Lean (◀ ▶) to keep it up. Crash hard and the driver is thrown out of the cab (ragdoll), and the boxes go flying.
 
+## 🎟️ Battle Pass (Season 1: Snow Rush)
+
+- Earn pass XP by playing: **+20 per delivery, +10 per star, +60 per daily mission**. Every 150 XP is a tier (20 tiers).
+- Each tier has a **free** reward and a **👑 Gold** reward. The Gold Pass costs $2,500 of in-game money, bought once from the pass screen.
+- Rewards: money, hats, skins and colours. The **Ski Beanie** and **Arctic** skin are pass-only, and tier 20 Gold unlocks the **🏔️ Snow Peak** map (playable when that map ships).
+- Something you already own pays out half its Shop price instead.
+- Open it from the **Pass** tile on the main menu or **🎟️ Pass** in the pause menu. A red number shows rewards waiting to be claimed.
+- Code: `src/18b-battle-pass.js`; saved in `save.bp`.
+
 ## Scoring, combos & challenges
 - **⭐ Delivery rating:** every finished order gets up to 3 stars: every box arrived (and the soup stayed in), you were speedy (30%+ of the time left), and you didn't crash while carrying it. A result card shows the stars, your pay, the tip and any combo bonus.
 - **🔥 Combo:** finish good deliveries (2+ stars) back to back, each within 2½ minutes of the last, and the pay multiplier grows: ×1.15, ×1.3 … up to ×2.2. A crash or a slow / sloppy delivery breaks it. The combo pill under your name shows the time left.
@@ -100,6 +109,7 @@ The game's code is in `src/`, one file per part of the game. The number in front
 | `14-hud.js` | On-screen panels, minimap, banners, result cards |
 | `15-tasks.js` … `17-settings-menu.js` | The Tasks, Snack bag and Settings windows |
 | `18-garage.js` | Shop (Rides, Style, Upgrades, Maps), Garage (owned rides + style), the Map picker, travelling between maps |
+| `18b-battle-pass.js` | Battle Pass: XP from deliveries and missions, 20 tiers of free + Gold rewards, the pass screen |
 | `19-game-state.js` | Started / time / slow-motion flags |
 | `20-startup.js` | Runs after the models load: builds the town, Solo / Co-op buttons, the tutorial |
 | `21-effects.js` | Interior lights, exhaust smoke |

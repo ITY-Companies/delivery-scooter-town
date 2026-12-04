@@ -157,7 +157,7 @@ function chal(id, amount) {                                              // prog
   if (!D.ids.includes(id) || D.done[id]) return;
   D.prog[id] = C.max ? Math.max(D.prog[id] || 0, amount) : (D.prog[id] || 0) + amount;
   if (D.prog[id] >= C.goal) {
-    D.done[id] = true; save.money += C.reward; sfx('coin');
+    D.done[id] = true; save.money += C.reward; sfx('coin'); passXP(PASS_XP.mission);
     banner(`🏆 Challenge complete: ${C.text}! +$${C.reward}`, 5);
   }
   persist();
@@ -183,6 +183,7 @@ const HATS = {
   party: { name: 'Party', icon: '🥳', price: 90, color: true },
   astronaut: { name: 'Astronaut', icon: '🧑‍🚀', price: 350 },
   crown: { name: 'Royal', icon: '👑', price: 500 },
+  beanie: { name: 'Ski Beanie', icon: '🧶', price: 0, pass: true },     // pass: only from the Battle Pass
 };
 // Skins: full outfits. look = colours for the rider model's materials (Shirt, Pants, Shoe, Bag, Skin...).
 const SKINS = {
@@ -195,6 +196,7 @@ const SKINS = {
   clown: { name: 'Clown', icon: '🤡', price: 200, look: { Shirt: 0xff4fa3, Pants: 0x3a86ff, Shoe: 0xe63946, Sock: 0xffd23f, Bag: 0x7ee081 } },
   tiger: { name: 'Tiger', icon: '🐯', price: 240, look: { Shirt: 0xff8c1a, Pants: 0x1d1d22, Shoe: 0xf4f4f4, Bag: 0x1d1d22 } },
   neon: { name: 'Neon', icon: '⚡', price: 320, look: { Shirt: 0x39ff14, Pants: 0x16161d, Shoe: 0xff2bd6, Sock: 0x39ff14, Bag: 0xff2bd6 } },
+  arctic: { name: 'Arctic', icon: '🐧', price: 0, pass: true, look: { Shirt: 0xe8f4ff, Pants: 0x3a86ff, Shoe: 0xffffff, Sock: 0xe8f4ff, Bag: 0x3a86ff } },
   gold: { name: 'Golden', icon: '🏆', price: 600, look: { Shirt: 0xffc83d, Pants: 0xd4a017, Shoe: 0xffd700, Sock: 0xffd700, Bag: 0xb8860b } },
 };
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* storage blocked */ } }

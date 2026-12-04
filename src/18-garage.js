@@ -22,10 +22,10 @@ const curRide = () => players[0]?.vk || rideFor(0, pickedMap());
 const MAPS = [
   { name: 'City', icon: '🏙️', world: 0, desc: 'Downtown, Suburbs and Harbor. Scooter, Cargo Bike and Motorcycle.' },
   { name: 'Dune Town', icon: '🏜️', world: 1, district: 3, desc: 'A sandy desert with dunes, ×2.6 pay and 4 off-road rides. Comes with a free 🛻 Old Truck.' },
-  { name: 'Snow Peak', icon: '🏔️', world: null, soon: 'pass', desc: 'Icy mountain roads and ski-lodge deliveries.' },
+  { name: 'Snow Peak', icon: '🏔️', world: null, soon: 'pass', pass: 'snow', desc: 'Icy mountain roads and ski-lodge deliveries.' },
   { name: 'Tropic Isle', icon: '🏝️', world: null, soon: 'shop', desc: 'Beach boardwalks, palm trees and smoothie runs.' },
 ];
-const mapOwned = m => m.world === 0 || (m.district != null && !!save.districts[m.district]);
+const mapOwned = m => m.world === 0 || (m.district != null && !!save.districts[m.district]) || (m.pass && save.bp?.maps.includes(m.pass));
 const pickedMap = () => { const m = MAPS[save.map | 0]; return m && m.world != null && mapOwned(m) ? m.world : 0; };
 
 // ---------- showroom on / off ----------
@@ -130,7 +130,9 @@ function upgradesPanel() {
 function mapsPanel() {
   const mapRows = MAPS.map(m => {
     let act;
-    if (m.soon) act = `<span class="gsoon ${m.soon}">${m.soon === 'pass' ? '🎟️ Battle Pass' : '💎 Exclusive'}<small>coming soon</small></span>`;
+    if (m.soon && mapOwned(m)) act = '<span class="gsoon pass">✓ Yours<small>arrives soon</small></span>';
+    else if (m.soon === 'pass') act = '<button class="gbtn buy passgo" data-openpass="1">🎟️ Battle Pass</button>';
+    else if (m.soon) act = '<span class="gsoon shop">💎 Exclusive<small>coming soon</small></span>';
     else if (mapOwned(m)) act = '<span class="gok">✓ Owned</span>';
     else { const D = DISTRICTS[m.district]; act = `<button class="gbtn buy" data-district="${m.district}" ${save.money < D.cost ? 'disabled' : ''}>${money$(D.cost)}</button>`; }
     return `<div class="grow ${m.soon ? 'soon' : ''}"><div class="gri">${m.icon}</div><div class="grb"><b>${m.name}</b><small>${m.desc}</small></div>${act}</div>`;
@@ -159,6 +161,7 @@ function buyDistrict(i) {
 document.getElementById('shop').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'closeShop') { toggleShop(false); return; }
+  if (b.dataset.openpass) { toggleShop(false); togglePass(true); return; }
   if (b.dataset.mode) { sfx('click'); showPage(b.dataset.mode, b.dataset.to || 'rides'); return; }
   if (b.dataset.tab) { sfx('click'); showPage(shopMode, b.dataset.tab); return; }
   if (gTab === 'style' && handleStyleClick(b)) return;
@@ -184,7 +187,7 @@ let stylePrev = null;                                                    // { sl
 let styleTab = 'hat';
 const ITEM_SLOTS = { hat: HATS, skin: SKINS };
 const styleItem = (slot, c) => ITEM_SLOTS[slot]
-  ? { name: ITEM_SLOTS[slot][c].name, price: ITEM_SLOTS[slot][c].price }
+  ? { name: ITEM_SLOTS[slot][c].name, price: ITEM_SLOTS[slot][c].price, pass: ITEM_SLOTS[slot][c].pass }
   : { name: STYLE[slot].label.toLowerCase(), price: STYLE[slot].price };
 function renderStyle() {
   const shop = shopMode === 'shop';
@@ -205,7 +208,7 @@ function renderStyle() {
     for (const [k, it] of items) {
       const on = cos[slot] === k, mine = owned(slot, k);
       html += `<button class="hcard ${on ? 'on' : ''}" data-style="${slot}" data-c="${k}"><i>${it.icon}</i><b>${it.name}${it.color ? ' 🎨' : ''}</b>
-        <em class="${mine ? 'ok' : ''}">${on && mine ? '✓ Wearing' : mine ? 'Owned' : money$(it.price)}</em></button>`;
+        <em class="${mine ? 'ok' : it.pass ? 'pass' : ''}">${on && mine ? '✓ Wearing' : mine ? 'Owned' : it.pass ? '🎟️ Pass' : money$(it.price)}</em></button>`;
     }
     html += '</div>';
     if (!shop) html += (items.length ? '' : `<p class="gdesc empty">You don't own any ${slot === 'hat' ? 'helmet styles' : 'skins'} yet.</p>`) + toShop(slot === 'hat' ? 'helmets' : 'skins');
@@ -224,7 +227,8 @@ function renderStyle() {
   }
   if (stylePrev) {
     const it = styleItem(stylePrev.slot, stylePrev.c), poor = save.money < it.price;
-    html += `<div class="gbtns sticky"><button class="gbtn buy" data-buystyle="1" ${poor ? 'disabled' : ''}>${poor ? `Need ${money$(it.price - save.money)} more` : `Buy ${it.name} · ${money$(it.price)}`}</button>
+    if (it.pass) html += `<div class="gbtns sticky"><button class="gbtn buy passgo" data-openpass="1">🎟️ Battle Pass reward · see the Pass</button><button class="gbtn" data-cancelstyle="1">✕</button></div>`;
+    else html += `<div class="gbtns sticky"><button class="gbtn buy" data-buystyle="1" ${poor ? 'disabled' : ''}>${poor ? `Need ${money$(it.price - save.money)} more` : `Buy ${it.name} · ${money$(it.price)}`}</button>
       <button class="gbtn" data-cancelstyle="1">✕</button></div>`;
   }
   document.getElementById('garagePanel').innerHTML = html;
@@ -234,7 +238,7 @@ function handleStyleClick(b) {                                           // true
   if (b.dataset.cancelstyle) { stylePrev = null; renderStyle(); return true; }
   if (b.dataset.buystyle && stylePrev) {
     const { slot, c } = stylePrev, it = styleItem(slot, c);
-    if (save.money < it.price) return true;
+    if (it.pass || save.money < it.price) return true;
     save.money -= it.price; save.cosOwned.push(`${slot}:${c}`); save.cos[slot] = c; stylePrev = null;
     sfx('coin'); persist(); players[0]?.applyLook(); renderShop(); return true;
   }
@@ -262,17 +266,20 @@ function renderMapPicker() {
   const here = players.length ? curWorld() : pickedMap();
   document.getElementById('mapList').innerHTML = MAPS.map((m, i) => {
     let act, cls = '';
-    if (m.soon) { cls = 'soon'; act = `<span class="mtag ${m.soon}">${m.soon === 'pass' ? '🎟️ Battle Pass' : '💎 Shop exclusive'} · soon</span>`; }
+    if (m.soon && mapOwned(m)) { cls = 'soon'; act = '<span class="mtag ok">✓ Yours · arrives soon</span>'; }
+    else if (m.soon === 'pass') { cls = 'soon'; act = '<button class="mpass" data-openpass="1">🎟️ Battle Pass tier 20</button>'; }
+    else if (m.soon) { cls = 'soon'; act = '<span class="mtag shop">💎 Shop exclusive · soon</span>'; }
     else if (!mapOwned(m)) { cls = 'locked'; act = `<button class="mbuy" data-mapshop="1">🛒 Buy in Shop · ${money$(DISTRICTS[m.district].cost)}</button>`; }
     else if (m.world === here) { cls = 'on'; act = `<span class="mtag ok">✓ ${players.length ? 'You are here' : 'Selected'}</span>`; }
     else act = `<button class="mpick" data-pickmap="${i}">${players.length ? '🚚 Go there' : '▶ Select'}</button>`;
-    return `<div class="mapcard ${cls}"><div class="mapart"><b>${m.icon}</b>${cls === 'locked' || cls === 'soon' ? '<i>🔒</i>' : ''}</div>
+    return `<div class="mapcard ${cls}"><div class="mapart"><b>${m.icon}</b>${mapOwned(m) ? '' : '<i>🔒</i>'}</div>
       <div class="mapname">${m.name}</div><div class="mapdesc">${m.desc}</div>${act}</div>`;
   }).join('');
 }
 document.getElementById('mapPop').addEventListener('click', e => {
   if (e.target.id === 'mapPop' || e.target.id === 'closeMap') { toggleMap(false); return; }
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.openpass) { toggleMap(false); togglePass(true); return; }
   if (b.dataset.mapshop) { toggleMap(false); if (pauseOpen) togglePause(false); toggleShop(true, 'shop', 'maps'); return; }
   if (b.dataset.pickmap) {
     const m = MAPS[+b.dataset.pickmap]; if (!m || !mapOwned(m)) return;

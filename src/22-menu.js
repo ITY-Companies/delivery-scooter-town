@@ -97,6 +97,7 @@ document.querySelector('.mside').addEventListener('click', e => {
   const m = b.dataset.menu;
   if (m === 'howto') { toggleHowto(true); return; }
   if (m === 'records') { renderMenu(); toggleRecords(true); return; }
+  if (m === 'pass') { togglePass(true); return; }
   toggleShop(true, m === 'garage' ? 'garage' : 'shop');
 });
 // closing Settings opened from the main menu: show any changes
@@ -132,7 +133,8 @@ document.getElementById('pauseBtn').addEventListener('click', () => togglePause(
 document.getElementById('pauseResume').addEventListener('click', () => togglePause(false));
 pauseEl.addEventListener('click', e => {
   const b = e.target.closest('button[data-pause]'); if (!b) return;
-  if (b.dataset.pause === 'map') { toggleMap(true); return; }            // (the map picker shows over the pause menu)
+  if (b.dataset.pause === 'map') { toggleMap(true); return; }
+  if (b.dataset.pause === 'pass') { togglePass(true); return; }            // (the map picker shows over the pause menu)
   if (b.dataset.pause === 'shop' || b.dataset.pause === 'garage') { togglePause(false); toggleShop(true, b.dataset.pause); return; }
   if (b.dataset.pause === 'howto') toggleHowto(true);
   if (b.dataset.pause === 'settings') toggleSettings(true);
@@ -151,6 +153,7 @@ quitBtn.addEventListener('click', () => {
 function handleMenuEscape() {
   if (howtoOpen) { toggleHowto(false); return true; }
   if (mapOpen) { toggleMap(false); return true; }
+  if (passOpen) { togglePass(false); if (!started) renderMenu(); return true; }
   if (settingsOpen && (pauseOpen || !started)) { toggleSettings(false); if (!started) renderMenu(); return true; }
   if (!started) {
     if (recordsOpen) { toggleRecords(false); return true; }

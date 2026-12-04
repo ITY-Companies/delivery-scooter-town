@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
 <!-- RELEASE VERSION: when you publish an update, change ?v= here AND on src/boot.js at the bottom (players then get fresh files) -->
-<link rel="stylesheet" href="style.css?v=1.2.0">
+<link rel="stylesheet" href="style.css?v=1.3.0">
 </head>
 <body>
 <script>/* show phone controls on the title screen before the 3D models finish loading (game.js re-checks) */
@@ -52,6 +52,7 @@
   <nav class="mside">
     <button class="mtile shop" data-menu="shop"><b>🛒</b>Shop</button>
     <button class="mtile garage" data-menu="garage"><b>🏍️</b>Garage</button>
+    <button class="mtile pass" data-menu="pass"><b>🎟️</b>Pass<i class="passbadge hidden">0</i></button>
     <button class="mtile records" data-menu="records"><b>🏅</b>Records</button>
     <button class="mtile help" data-menu="howto"><b>❓</b>Help</button>
   </nav>
@@ -113,6 +114,7 @@
         <button data-pause="shop">🛒 Shop</button>
         <button data-pause="garage">🏍️ Garage</button>
         <button data-pause="map">🗺️ Map</button>
+        <button data-pause="pass">🎟️ Pass<i class="passbadge hidden">0</i></button>
       </div>
       <button data-pause="howto">❓ How to play</button>
       <button data-pause="settings">⚙️ Settings</button>
@@ -195,6 +197,26 @@
   <div class="gstrip" id="garageStrip"></div>
 </div>
 
+<div id="passPop" class="overlay hidden">
+  <div class="card passbox">
+    <div class="sethead">
+      <h2>🎟️ Battle Pass</h2>
+      <div class="bpseason">❄️ Season 1 · Snow Rush</div>
+      <span class="spacer"></span>
+      <span class="mchip money" id="passMoney"></span>
+      <button id="closePass">✓ Done</button>
+    </div>
+    <div class="bphead">
+      <div class="bplvl"><small>Tier</small><b id="passLevel">0</b></div>
+      <div class="bpprog"><div class="bpbar"><i id="passBar"></i></div><span id="passXP"></span><small>Earn XP: +20 a delivery, +10 per ⭐, +60 per daily mission</small></div>
+      <button id="passClaimAll" class="hidden">🎁 Claim all</button>
+      <div class="bpgold" id="passGold"></div>
+    </div>
+    <div class="bprows"><span class="bplbl free">FREE</span><span class="bplbl gold">👑 GOLD</span></div>
+    <div class="bptrack" id="passTrack"></div>
+  </div>
+</div>
+
 <div id="mapPop" class="overlay hidden">
   <div class="card mapcardbox">
     <div class="sethead"><h2>🗺️ Choose a map</h2><span class="spacer"></span><button id="closeMap">✓ Done</button></div>
@@ -257,6 +279,6 @@ window.DST_LOAD = (function () {
   addEventListener('unhandledrejection', function (e) { if (!ready) fail(e.reason && e.reason.message || e.reason); });
   return { progress: progress, done: done, fail: fail };
 })();</script>
-<script type="module" src="src/boot.js?v=1.2.0" onerror="DST_LOAD.fail('Could not download the game code')"></script>
+<script type="module" src="src/boot.js?v=1.3.0" onerror="DST_LOAD.fail('Could not download the game code')"></script>
 </body>
 </html>

@@ -171,6 +171,13 @@ function makeHat(kind, col = 0xff8c1a) {
       add(ball(0.03, 8, 6), 0xff5a5f, -0.14, 0.41, -0.12, 0, 0, 0, false);
       break;
     }
+    case 'beanie': {                                                     // knitted ski beanie: red with a white band and pompom
+      add(dome(0.222, 0.56), 0xd62828, 0, 0.0, -0.005);
+      add(cyl(0.226, 0.226, 0.07, 16), 0xf4f4f4, 0, 0.06, 0);
+      for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; add(box(0.03, 0.12, 0.02), 0xb5172a, Math.sin(a) * 0.205, 0.17, Math.cos(a) * 0.205, 0, a, 0, false); }
+      add(ball(0.065, 10, 8), 0xf4f4f4, 0, 0.24, 0);
+      break;
+    }
     case 'crown': {                                                      // gold crown with jewels on a red velvet cap, sat down round the head
       const gold = 0xffc83d;
       add(dome(0.205, 0.5), 0xb5172a, 0, 0.05, 0);

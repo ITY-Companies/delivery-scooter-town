@@ -30,7 +30,8 @@ const BEFORE_MODELS = [
   '15-tasks.js',           // the Tasks menu
   '16-snack-bag.js',       // the snack bag menu
   '17-settings-menu.js',   // the Settings menu
-  '18-garage.js',          // Garage (rides, upgrades, towns) + Style screens, travelling between towns
+  '18-garage.js',          // Shop, Garage, Map picker, travelling between maps
+  '18b-battle-pass.js',    // Battle Pass: XP, tiers, free + Gold rewards
   '19-game-state.js',      // started / time / slow motion flags
 ];
 // Run once the 3D models have loaded (same order as before the split).
