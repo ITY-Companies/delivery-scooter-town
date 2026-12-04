@@ -797,63 +797,19 @@ body.touch .keysonly-i { display: none; }
 
 /* ---------- loading screen: a delivery rider balancing a box stack on a motorcycle ---------- */
 #loader { position: fixed; inset: 0; z-index: 100; overflow: hidden; font-family: Fredoka, system-ui, sans-serif; color: #fff;
-  background: linear-gradient(#3fa7ff 0%, #8fd3ff 55%, #ffe3a3 72%); transition: opacity .5s; }
+  background: radial-gradient(circle at 50% 40%, #24406b, #142033 70%); transition: opacity .5s; }
 #loader.gone { opacity: 0; pointer-events: none; }
-.ldsky { position: absolute; inset: 0; }
-.ldsun { position: absolute; right: 12%; top: 10%; width: 90px; height: 90px; border-radius: 50%; background: #ffd23f; box-shadow: 0 0 60px 20px rgba(255,210,63,.55); }
-.ldcloud { position: absolute; height: 34px; width: 120px; border-radius: 40px; background: rgba(255,255,255,.9); animation: ldcloud 14s linear infinite; }
-.ldcloud::before { content: ''; position: absolute; left: 22px; top: -20px; width: 56px; height: 50px; border-radius: 50%; background: inherit; }
-.ldcloud.c1 { top: 14%; animation-duration: 16s; }
-.ldcloud.c2 { top: 26%; transform: scale(.7); animation-duration: 22s; animation-delay: -9s; }
-.ldcloud.c3 { top: 8%; transform: scale(.5); animation-duration: 28s; animation-delay: -18s; }
-@keyframes ldcloud { from { left: 110%; } to { left: -20%; } }
-/* city skyline scrolling past */
-.ldcity { position: absolute; left: 0; right: 0; bottom: 28%; height: 160px; opacity: .9; animation: ldscroll 6s linear infinite;
-  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='160'><rect x='0' y='50' width='56' height='110' fill='%235c6f91'/><rect x='64' y='90' width='44' height='70' fill='%23e76f51'/><rect x='114' y='10' width='60' height='150' fill='%237d8fb3'/><rect x='182' y='70' width='42' height='90' fill='%232a9d8f'/><rect x='230' y='35' width='62' height='125' fill='%235c6f91'/><g fill='%23ffe9a8' opacity='.8'><rect x='10' y='62' width='10' height='12'/><rect x='34' y='62' width='10' height='12'/><rect x='10' y='88' width='10' height='12'/><rect x='126' y='24' width='10' height='12'/><rect x='152' y='24' width='10' height='12'/><rect x='126' y='52' width='10' height='12'/><rect x='152' y='80' width='10' height='12'/><rect x='242' y='48' width='10' height='12'/><rect x='268' y='76' width='10' height='12'/></g></svg>") repeat-x 0 100% / 300px 160px; }
-@keyframes ldscroll { from { background-position: 0 100%; } to { background-position: -300px 100%; } }
-/* road */
-.ldroad { position: absolute; left: 0; right: 0; bottom: 0; height: 28%; background: #3d4352; border-top: 10px solid #b7c0cc; }
-.lddash { position: absolute; left: 0; right: 0; top: 38%; height: 8px; animation: ldroad .5s linear infinite;
-  background: repeating-linear-gradient(90deg, #ffd23f 0 60px, transparent 60px 120px); background-size: 120px 100%; }
-@keyframes ldroad { from { background-position: 0 0; } to { background-position: -120px 0; } }
 /* title */
 .ldtitle { position: absolute; left: 0; right: 0; top: 7%; text-align: center; text-shadow: 0 4px 0 rgba(0,0,0,.25); }
 .ldtitle .l1 { display: block; font-size: 20px; font-weight: 700; color: #ffd23f; }
 .ldtitle .l2 { display: block; font-size: clamp(40px, 8vw, 74px); font-weight: 700; line-height: 1; }
 .ldtitle .l2 i { font-style: normal; color: #ffd23f; }
-/* the bike */
-.ldbike { position: absolute; left: 50%; bottom: calc(28% - 38px); width: clamp(200px, 32vw, 330px); transform: translateX(-50%); overflow: visible; }
-.ldride { animation: ldbump .42s ease-in-out infinite; }
-@keyframes ldbump { 50% { transform: translateY(-3px) rotate(-.6deg); } }
-.ldwheel circle { fill: #1d2433; stroke: #8d99ae; stroke-width: 6; }
-.ldwheel path { stroke: #c9d1dc; stroke-width: 2.5; fill: none; }
-.ldwheel { animation: ldspin .45s linear infinite; }
-@keyframes ldspin { to { transform: rotate(360deg); } }
-.ldframe { fill: #e63946; } .ldtank { fill: #ff5a5f; } .ldseat { fill: #1d2433; } .ldexh { fill: #8d99ae; }
-.ldfork { stroke: #b7c0cc; stroke-width: 6; stroke-linecap: round; } .ldhb { stroke: #1d2433; stroke-width: 6; stroke-linecap: round; }
-.ldlamp { fill: #fff6b0; filter: drop-shadow(0 0 6px #ffe066); }
-.ldleg { fill: none; stroke: #264653; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
-.ldbody { fill: #ffd23f; } .ldarm { fill: none; stroke: #ffd23f; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
-.ldhead { fill: #f1c27d; } .ldhelm { fill: #ff8c1a; } .ldvisor { fill: #1d2433; }
-/* the rider leans to fight the wobble; the stack sways and each box slides a little */
-.ldrider { transform-origin: 96px 124px; animation: ldlean 1.6s ease-in-out infinite; }
-@keyframes ldlean { 0%, 100% { transform: rotate(5deg); } 50% { transform: rotate(-7deg); } }
-.ldstack { transform-origin: 53px 128px; animation: ldwobble 1.6s ease-in-out infinite; }
-@keyframes ldwobble { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(7deg); } }
-.ldb rect { fill: #c8955a; stroke: #8a5a2b; stroke-width: 2; } .ldb path { stroke: #f2e3c6; stroke-width: 4; }
-.ldb { animation: ldslide 1.6s ease-in-out infinite; }
-.ldb.b2 { animation-delay: -.1s; } .ldb.b3 { animation-delay: -.2s; } .ldb.b4 { animation-delay: -.3s; }
-.ldb.b2 { --s: 2px; } .ldb.b3 { --s: 4px; } .ldb.b4 { --s: 6px; }
-@keyframes ldslide { 0%, 100% { transform: translateX(calc(var(--s, 0px) * -1)); } 50% { transform: translateX(var(--s, 0px)); } }
-.ldwind path { stroke: rgba(255,255,255,.8); stroke-width: 4; stroke-linecap: round; fill: none; stroke-dasharray: 18 30; animation: ldwind .5s linear infinite; }
-@keyframes ldwind { to { stroke-dashoffset: 48; } }
 /* progress */
 .ldbottom { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); width: min(460px, 86vw); text-align: center; }
 .ldbottom .ldbar { height: 14px; border-radius: 999px; background: rgba(255,255,255,.25); border: 2px solid #fff; overflow: hidden; }
 .ldbottom .ldbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffd23f, #ff8c1a); }
 .ldpct { margin-top: 8px; font-weight: 700; font-size: 15px; text-shadow: 0 2px 0 rgba(0,0,0,.35); }
 .ldpct b { color: #ffd23f; margin-right: 6px; }
-#loader.failed .ldbike * { animation-play-state: paused; }
 #loader.failed .ldbottom { background: rgba(20,32,51,.9); border-radius: 14px; padding: 12px; bottom: 4%; }
 #loader.failed .ldbar { display: none; }
 #loader.failed .ldpct button { margin-top: 8px; font-size: 16px; padding: 8px 16px; }
@@ -862,8 +818,6 @@ body.touch .keysonly-i { display: none; }
 /* ---------- loading screen, 3D mode: your rider + the motorcycle are rendered behind these overlays ---------- */
 .ldtap { display: none; }
 #loader.live { background: transparent; }
-/* switch instantly: the town models are being unpacked right then, which would freeze a fade half-way */
-#loader.live .ldsky, #loader.live .ldcity, #loader.live .ldroad, #loader.live .ldbike { display: none; }
 #loader.live::before { content: ''; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(rgba(10,20,40,.45), transparent 26%, transparent 66%, rgba(10,20,40,.6)); }
 body.ldlive #title { visibility: hidden; }
@@ -887,3 +841,4 @@ body.touch .ldtap .touchonly { display: inline !important; }
 /* 3D mode: the logo moves to the top-left corner so the stack has the middle of the screen */
 #loader.live .ldtitle { left: 18px; right: auto; top: 14px; text-align: left; }
 #loader.live .ldtitle .l2 { font-size: 38px; transform-origin: left center; }
+#loader:not(.live) .ldtitle { top: 30%; }                     /* before the 3D rider appears: just the logo and the bar */
