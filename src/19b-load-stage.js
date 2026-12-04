@@ -42,7 +42,10 @@ function startLoadStage() {
     t.add(trunk, top); t.position.x = -5.6; add(t, z + 3);
   }
   const BLD = [0xf4a261, 0xe76f51, 0x7d8fb3, 0x2a9d8f, 0xffd6a5, 0x9b5de5, 0x5c6f91, 0xf6bd60];
-  for (const side of [1, -1]) for (let z = -SPAN / 2, i = 0; z < SPAN / 2; i++) {   // shops + houses
+  for (const side of [1, -1]) {                                          // shops + houses
+    const row = [];
+    let z = -SPAN / 2;
+    for (let i = 0; z < SPAN / 2; i++) {
     const w = 4 + Math.random() * 3, h = 3 + Math.random() * 6, d = 4 + Math.random() * 2, b = new THREE.Group();
     const body = mesh(boxGeo(d, h, w), BLD[(i * 3 + (side > 0 ? 0 : 5)) % BLD.length]); body.position.y = h / 2;
     const roof = mesh(boxGeo(d + 0.3, 0.3, w + 0.3), 0x3a3d5c); roof.position.y = h + 0.15;
@@ -50,8 +53,13 @@ function startLoadStage() {
     for (let wy = 1.4; wy < h - 0.8; wy += 1.6) for (let wz = -w / 2 + 0.9; wz < w / 2 - 0.5; wz += 1.3) {
       const win = mesh(boxGeo(0.06, 0.8, 0.7), 0xbfe3ff, false); win.position.set(-side * d / 2 - 0.02, wy, wz); b.add(win);
     }
-    b.position.x = side * (8.5 + d / 2); add(b, z + w / 2); z += w + 0.6 + Math.random() * 1.5;
+    b.position.x = side * (8.5 + d / 2); row.push(add(b, z + w / 2)); z += w + 0.6 + Math.random() * 1.5;
+    }
+    // the row loops round by its OWN length, so a wrapped building never lands inside its neighbour
+    for (const b of row) b.userData.span = z + SPAN / 2;
   }
+  // scenery doesn't take part in the (small, rider-only) shadow map: no shadow stripes on the walls
+  for (const o of movers) o.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });
 
   // the rider on the motorcycle (built exactly like the player's: same meshes, same seating code)
   const vk = 'moto', def = VEHICLES[vk];
@@ -87,7 +95,7 @@ function startLoadStage() {
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000); last = now; W.t += dt;
     const speed = 9;
-    for (const o of movers) { o.position.z -= speed * dt; if (o.position.z < -SPAN / 2) o.position.z += SPAN; }
+    for (const o of movers) { o.position.z -= speed * dt; if (o.position.z < -SPAN / 2) o.position.z += o.userData.span || SPAN; }
     // road bumps + the wobble
     W.bumpT -= dt; if (W.bumpT <= 0) { S.bump(0.8 + Math.random() * 0.5); W.bumpT = 2.2 + Math.random() * 2.6; }
     W.rollV += (-7 * W.roll - 1.5 * W.rollV + R.lean * 2.2 + Math.sin(W.t * 2.3) * 0.5) * dt;
