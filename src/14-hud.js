@@ -66,6 +66,10 @@ function makePanel(p) {
     dash.append(el.querySelector('.balance'), row);
     el.querySelector('.info').appendChild(quick);
   }
+  if (!TOUCH) {                                                           // computers: the dashboard sits where it does on phones,
+    const dash = el.querySelector('.dash'), row = document.createElement('div'); row.className = 'dashrow';   // bottom centre,
+    row.append(el.querySelector('.needs'), el.querySelector('.gauge')); dash.append(row); el.classList.add('dashmid');   // hunger + energy left of the gauge
+  }
   const q = s => el.querySelector(s);
   p.panel = { el, name: q('.name'), stackinfo: q('.stackinfo'), needle: q('.needle'), orders: q('.orders'), map: q('.minimap').getContext('2d'),
     toasts: q('.toasts'), crash: q('.crash'), gauge: q('.gauge').getContext('2d'), hun: q('.hun'), ene: q('.ene'), hunv: q('.hunv'), enev: q('.enev'),

@@ -842,3 +842,4 @@ body.touch .ldtap .touchonly { display: inline !important; }
 #loader.live .ldtitle { left: 18px; right: auto; top: 14px; text-align: left; }
 #loader.live .ldtitle .l2 { font-size: 38px; transform-origin: left center; }
 #loader:not(.live) .ldtitle { top: 30%; }                     /* before the 3D rider appears: just the logo and the bar */
+.ppanel.dashmid .dash { left: 50%; bottom: 4px; transform: translateX(-50%); }    /* computers: same spot as phones */
