@@ -48,7 +48,10 @@ function makePanel(p) {
   panelsEl.appendChild(el);
   if (TOUCH && p.idx === 0) {                                            // phone: camera + reset buttons sit under the info, top left
     const quick = document.createElement('div'); quick.className = 'quick';
-    quick.append(document.getElementById('camBtn'), document.querySelector('#tbtns .reset'));
+    // camera view + reset: small pills in the very top-left corner (like Settings / Pause on the right)
+    let corner = document.getElementById('cornerL');
+    if (!corner) { corner = document.createElement('div'); corner.id = 'cornerL'; document.getElementById('topbar').after(corner); }
+    corner.append(document.getElementById('camBtn'), document.querySelector('.tb.reset'));
     // second row: snack bag + shop (out of the top bar), drawn as square buttons like the two above
     const bag = document.getElementById('bagBtn'), shop = document.getElementById('shopBtn');
     if (!bag.classList.contains('tb')) {
