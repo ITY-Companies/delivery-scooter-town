@@ -578,3 +578,8 @@ body.short .ppanel .info { top: 32px; }
 .ppanel .dashrow { display: flex; align-items: stretch; gap: 4px; }
 body.short .ppanel .dashrow .needs { width: 92px; justify-content: center; gap: 6px; padding: 4px 7px; }
 body.short .ppanel .dashrow .need { font-size: 9px; }
+/* ---------- HUD size: one knob for every in-game button and panel (1 = full size) ---------- */
+:root { --hud: 0.95; }
+body.short #topbar, body.short #cornerL, body.short #cornerBtns, body.short #taskBtn.side, body.short #coach,
+body.short .ppanel .info, body.short .ppanel .dash, body.short .ppanel .minimap, body.short #tbtns, body.short #steerBtns { zoom: var(--hud); }
+body.short #stickBase { scale: var(--hud); }
