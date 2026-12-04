@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#173fb3">
+<title>Delivery Scooter Town</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icon/web/icon-32.png">
+<link rel="apple-touch-icon" href="icon/web/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>/* show phone controls on the title screen before the 3D models finish loading (game.js re-checks) */
+(function () { var t = new URLSearchParams(location.search).get('touch');
+  if (t !== '0') document.body.classList.add('touch'); })();   // phone layout by default</script>
+<div id="topbar" class="hidden">
+  <div class="pill" id="clock">☀️ 09:00</div>
+  <div class="pill" id="money">💰 $0</div>
+  <div class="pill" id="streak">🔥 0</div>
+  <div class="pill" id="daily">Today 0/5</div>
+  <div class="pill btn task" id="taskBtn">📋 Tasks <span class="keyhint">[T]</span><span class="badge hidden" id="taskBadge">0</span></div>
+  <div class="pill btn bag" id="bagBtn">🎒 <span id="bagCount">0</span><span class="keyhint"> [G]</span></div>
+  <div class="pill btn" id="shopBtn">🛒 Shop [B]</div>
+  <div class="pill btn gear" id="settingsBtn" title="Settings">⚙️</div>
+</div>
+<div id="fps" class="hidden"></div>
+<div id="eventBanner" class="hidden"></div>
+<div id="coach" class="hidden"><span class="cstep"></span><span class="ctext"></span><button id="coachSkip">Skip</button></div>
+<div id="panels"></div>
+
+<div id="title" class="overlay">
+  <div class="card titlecard">
+    <h1>🛵 Delivery Scooter Town</h1>
+    <p class="tag">Stack the boxes. Keep your balance. Try not to ragdoll into a bakery.</p>
+    <div id="titleStreak" class="streakline"></div>
+    <div class="row">
+      <button id="soloBtn" class="big">Solo</button>
+      <button id="coopBtn" class="big alt">Co-op · split screen</button>
+      <button id="titleSettings" class="big gearbig">⚙️ Settings</button>
+    </div>
+    <div class="controls touchonly">
+      <div><b>🕹️ Left thumb</b><br>Drag anywhere on the left side: up = gas, down = brake, sideways = steer (or walk)</div>
+      <div><b>👍 Right thumb</b><br>Drag on the right side to look around<br>◀ ▶ lean · 🛵 hop off / on · 🤸 yeet · ↺ reset<br>🎥 switch camera view</div>
+      <div><b>👆 Tap</b><br>📋 Tasks (top) to pick your jobs · 🎒 bag for snacks<br>Tap a menu option to buy food or sleep<br>🛒 Shop button at the top</div>
+    </div>
+    <div class="controls keysonly">
+      <div><b>Player 1</b><br>W A S D drive / walk (or arrows in solo)<br>Q / E lean the stack<br>F = hop off / on your ride<br>1 2 3 = buy / use (food, bed)<br>Space = yeet yourself · R = reset / tow</div>
+      <div><b>Player 2</b><br>I J K L or arrows drive / walk<br>U / O or , / . lean<br>H = hop off / on<br>8 9 0 = buy / use<br>Right Shift = yeet · P = reset / tow</div>
+      <div><b>Everyone</b><br>T = tasks · G = snack bag · B = shop &amp; garage<br>C = camera view · drag the mouse on the right to look<br>Gamepads: stick, RT/LT, LB/RB lean,<br>X hop off/on, B/D-pad buy, Y yeet</div>
+    </div>
+    <p class="hint">Park at a glowing restaurant, hop off and walk inside to grab boxes from the counter, carry them to your ride, then deliver to the matching coloured house. Taller stacks pay more but wobble more — lean against it. Watch your 🍔 hunger and ⚡ energy: eat at food stalls or home, sleep in your bed. Keep the ⛽ tank topped up at gas stations.</p>
+  </div>
+</div>
+
+<div id="settings" class="overlay hidden">
+  <div class="card setcard">
+    <div class="shophead"><h2>⚙️ Settings</h2><button id="closeSettings">Done</button></div>
+    <div id="records" class="taskhint"></div>
+    <h3>🔊 Sound</h3>
+    <div class="setrow"><label>Master volume</label><input type="range" min="0" max="100" data-set="master"><span class="val"></span></div>
+    <div class="setrow"><label>🏍️ Engine sound</label><input type="range" min="0" max="100" data-set="engine"><span class="val"></span></div>
+    <div class="setrow"><label>Effects (bumps, coins…)</label><input type="range" min="0" max="100" data-set="sfx"><span class="val"></span></div>
+    <div class="setrow"><label></label><button id="testSound">🔊 Test sound</button></div>
+    <h3>🎮 Gameplay</h3>
+    <div class="setrow"><label>Hunger, energy &amp; gas</label><div class="seg" data-seg="needs"><button data-v="full">Full</button><button data-v="relaxed">Relaxed</button><button data-v="off">Off</button></div></div>
+    <p class="taskhint">Relaxed: half as hungry / tired and you never pass out. Off: no hunger, tiredness or gas. Just deliver!</p>
+    <h3>🎨 Graphics</h3>
+    <div class="setrow"><label>Quality</label><div class="seg" data-seg="quality"><button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high">High</button></div></div>
+    <div class="setrow"><label>Shadows</label><div class="seg" data-seg="shadows"><button data-v="false">Off</button><button data-v="true">On</button></div></div>
+    <div class="setrow"><label>Resolution</label><input type="range" min="50" max="100" step="5" data-set="resScale"><span class="val"></span></div>
+    <div class="setrow"><label>View distance</label><div class="seg" data-seg="viewDist"><button data-v="near">Near</button><button data-v="normal">Normal</button><button data-v="far">Far</button></div></div>
+    <div class="setrow"><label>Show FPS</label><div class="seg" data-seg="fps"><button data-v="false">Off</button><button data-v="true">On</button></div></div>
+    <p class="taskhint">Low quality or a lower resolution makes the game run smoother on older phones. Settings are saved on this device.</p>
+  </div>
+</div>
+
+<div id="bag" class="overlay hidden">
+  <div class="card bagcard">
+    <div class="shophead"><h2>🎒 Snack bag <small id="bagCap"></small></h2><div class="pill" id="bagMoney"></div><button id="closeBag">Close <span class="keyhint">[G]</span></button></div>
+    <p class="taskhint">Buy snacks at food stalls and gas station mini marts, then eat them whenever you get hungry or tired — even while riding (careful, it wobbles!).</p>
+    <h3>In your bag</h3><div id="bagItems" class="tasklist"></div>
+    <h3 id="bagShopTitle">Shop</h3><div id="bagShop" class="tasklist"></div>
+  </div>
+</div>
+
+<div id="tasks" class="overlay hidden">
+  <div class="card taskcard">
+    <div class="shophead"><h2>📋 Tasks</h2><div class="pill" id="taskMoney"></div><button id="closeTasks">Close <span class="keyhint">[T]</span></button></div>
+    <p class="taskhint">Pick the jobs you want — as many as you like. The map shows a route (like a GPS) to the tasks you take.</p>
+    <h3>🏆 Daily challenges</h3><div id="taskDaily" class="tasklist"></div>
+    <h3>Your tasks</h3><div id="taskMine" class="tasklist"></div>
+    <h3>Available</h3><div id="taskOpen" class="tasklist"></div>
+  </div>
+</div>
+
+<div id="shop" class="overlay hidden">
+  <div class="card shopcard">
+    <div class="shophead"><h2>🛒 Garage &amp; Upgrades</h2><div class="pill" id="shopMoney"></div><button id="closeShop">Close [B]</button></div>
+    <h3>Rides</h3><div id="shopVehicles" class="grid"></div>
+    <h3>Upgrades</h3><div id="shopUpgrades" class="grid"></div>
+    <h3>Districts</h3><div id="shopDistricts" class="grid"></div>
+    <h3>🎨 Style <small class="sub">Player 1</small></h3><div id="shopStyle" class="grid"></div>
+  </div>
+</div>
+
+<div id="touch" class="hidden">
+  <div id="stickZone"><div id="stickBase"><div id="stickKnob"></div></div></div>
+  <div id="lookZone"></div>
+  <button id="camBtn" class="tb camb">🎥<small id="camName">view</small></button>
+  <div id="tbtns">
+    <button class="tb reset" data-tap="reset">↺<small>reset</small></button>
+    <button class="tb yeet" data-tap="yeet">🤸<small>yeet</small></button>
+    <button class="tb use" data-tap="use">🛵<small>hop</small></button>
+    <button class="tb lean" data-hold="-1">◀<small>lean</small></button>
+    <button class="tb lean" data-hold="1">▶<small>lean</small></button>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="src/boot.js"></script>
+</body>
+</html>

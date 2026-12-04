@@ -1,0 +1,11 @@
+# Python caches from the Blender build scripts
+__pycache__/
+*.pyc
+
+# Generated preview renders (re-made by the scripts in tools/blender/)
+tools/blender/previews/
+
+# Editor / OS clutter
+.DS_Store
+Thumbs.db
+.vscode/

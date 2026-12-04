@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Icon Studio</title>
+<style>
+  body { margin: 0; background: #1b1f2a; color: #fff; font-family: system-ui, sans-serif; display: flex; gap: 20px; padding: 20px; flex-wrap: wrap; }
+  #out { width: 512px; height: 512px; border-radius: 22.5%; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .row { display: flex; gap: 14px; align-items: flex-end; }
+  .row canvas { border-radius: 22.5%; }
+  .round { border-radius: 50% !important; }
+  button { font-size: 16px; padding: 8px 14px; border-radius: 10px; border: 0; background: #ffd23f; font-weight: 700; cursor: pointer; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+  <canvas id="out" width="2048" height="2048"></canvas>
+  <div class="col">
+    <button id="save">Save PNG</button>
+    <div id="status"></div>
+    <div class="row" id="small"></div>
+  </div>
+  <script type="module" src="icon-studio.js"></script>
+</body>
+</html>
