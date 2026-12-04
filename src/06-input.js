@@ -16,7 +16,7 @@ function readInput(idx) {
   let thr = (has('up') ? 1 : 0) - (has('down') ? 1 : 0);
   let steer = (has('right') ? 1 : 0) - (has('left') ? 1 : 0);
   let lean = (has('leanR') ? 1 : 0) - (has('leanL') ? 1 : 0);
-  if (idx === 0) { thr += touchIn.thr; steer += touchIn.steer; lean += touchIn.lean; }
+  if (idx === 0) { thr += touchIn.thr + touchBtn.thr; steer += touchIn.steer + touchBtn.steer; lean += touchIn.lean + touchBtn.lean; }
   const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
   const gp = pads[idx];
   if (gp) {
@@ -34,12 +34,13 @@ addEventListener('keydown', e => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
   keys.add(e.code);
-  if (!started) return;
+  if (e.code === 'Escape' && typeof handleMenuEscape === 'function' && handleMenuEscape()) return;   // pause / main menu (22-menu.js)
+  if (!started || pauseOpen || howtoOpen) return;
   if (e.code === 'KeyB' || (e.code === 'Escape' && shopOpen)) { if (tasksOpen) toggleTasks(false); if (bagOpen) toggleBag(false); toggleShop(); }
   if (e.code === 'KeyT' || (e.code === 'Escape' && tasksOpen)) toggleTasks();
   if (e.code === 'KeyG' || (e.code === 'Escape' && bagOpen)) toggleBag();
   if (e.code === 'Escape' && settingsOpen) toggleSettings(false);
-  if (shopOpen || tasksOpen || settingsOpen || bagOpen) return;   // menus open: game is paused, no riding / hopping
+  if (gamePaused()) return;                                       // menus open: game is paused, no riding / hopping
   if (e.code === 'KeyC') cycleCamView();
   players.forEach((p, i) => {
     if (e.code === KEYMAP[i].reset) p.reset();
@@ -53,7 +54,8 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => keys.delete(e.code));
 
 // ---------- touch controls: floating stick (left) + buttons (right), player 1 only ----------
-const touchIn = { thr: 0, steer: 0, lean: 0 };
+const touchIn = { thr: 0, steer: 0, lean: 0 };                      // from the joystick
+const touchBtn = { thr: 0, steer: 0, lean: 0 };                     // from held buttons (gas / brake, lean, ◀ ▶ steering)
 {
   const zone = document.getElementById('stickZone'), base = document.getElementById('stickBase'), knob = document.getElementById('stickKnob');
   let stickId = null, ox = 0, oy = 0;
@@ -89,23 +91,29 @@ const touchIn = { thr: 0, steer: 0, lean: 0 };
   });
   look.addEventListener('pointermove', e => {
     if (e.pointerId !== lookId) return;
-    const [x, y] = toApp(e.clientX, e.clientY);
+    let [x, y] = toApp(e.clientX, e.clientY);
+    x = Math.max(x, viewW() / 2);                                        // the camera drag stops at the centre line (left half = moving only)
     camLook.yaw -= (x - lx) * 0.009; camLook.pitch = clamp(camLook.pitch + (y - ly) * 0.006, -0.45, 1.1);
     lx = x; ly = y; camLook.idle = 0;
   });
   const lookEnd = e => { if (e.pointerId === lookId) { lookId = null; camLook.active = false; } };
   look.addEventListener('pointerup', lookEnd); look.addEventListener('pointercancel', lookEnd);
   document.getElementById('camBtn').addEventListener('pointerdown', e => { e.preventDefault(); cycleCamView(); });
-  const held = new Map();   // pointerId -> lean dir
-  for (const b of document.querySelectorAll('#tbtns .tb')) {
+  // hold buttons: data-hold = which input (thr / steer / lean), data-v = which way. Several fingers add up.
+  const held = new Map();   // pointerId -> [input, value]
+  const sumHeld = () => {
+    touchBtn.thr = touchBtn.steer = touchBtn.lean = 0;
+    for (const [k, v] of held.values()) touchBtn[k] = clamp(touchBtn[k] + v, -1, 1);
+  };
+  for (const b of document.querySelectorAll('#tbtns .tb, #steerBtns .tb')) {
     b.addEventListener('pointerdown', e => {
       e.preventDefault(); b.classList.add('down');
       const p = players[0]; if (!started || !p) return;
-      if (b.dataset.hold) { held.set(e.pointerId, +b.dataset.hold); try { b.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ } }
+      if (b.dataset.hold) { held.set(e.pointerId, [b.dataset.hold, +b.dataset.v]); try { b.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ } }
       else { if (navigator.vibrate) navigator.vibrate(12); p[b.dataset.tap](); }
-      touchIn.lean = clamp([...held.values()].reduce((a, v) => a + v, 0), -1, 1);
+      sumHeld();
     });
-    const up = e => { b.classList.remove('down'); held.delete(e.pointerId); touchIn.lean = clamp([...held.values()].reduce((a, v) => a + v, 0), -1, 1); };
+    const up = e => { b.classList.remove('down'); held.delete(e.pointerId); sumHeld(); };
     b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
     b.addEventListener('contextmenu', e => e.preventDefault());
   }
@@ -119,4 +127,10 @@ const touchIn = { thr: 0, steer: 0, lean: 0 };
   });
   document.addEventListener('gesturestart', e => e.preventDefault());
 }
-addEventListener('blur', () => keys.clear());
+if (TOUCH) { const tb = document.getElementById('taskBtn'); tb.classList.add('side'); document.getElementById('topbar').after(tb); }
+{ // Settings + Pause sit on their own in the top-right corner (hidden with the top bar outside the game)
+  const corner = document.createElement('div'); corner.id = 'cornerBtns';
+  corner.append(document.getElementById('settingsBtn'), document.getElementById('pauseBtn'));
+  document.getElementById('topbar').after(corner);
+}   // phone: Tasks button under the minimap (see style.css)
+addEventListener('blur', () => { keys.clear(); touchBtn.thr = touchBtn.steer = touchBtn.lean = 0; });

@@ -166,6 +166,7 @@ function checkOrder(o, p) {
   }
   save.money += tip + bonus;
   if (stars === 3) save.stars3++;
+  passXP(PASS_XP.delivery + stars * PASS_XP.perStar, p || players[0]);   // 🎟️ Battle Pass XP
   who.forEach(q => showResult(q, o, { stars, careful, fast, clean, tip, bonus, combo }));
   // daily challenges
   if (stars === 3) chal('stars3', 1);

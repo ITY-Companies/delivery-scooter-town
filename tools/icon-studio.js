@@ -1,4 +1,4 @@
-// Icon Studio — renders the Delivery Scooter Town app icon with Three.js (toon shading + ink outlines)
+// Icon Studio — renders the Stack & Dash app icon with Three.js (toon shading + ink outlines)
 // Open http://localhost:8123/tools/icon-studio.html, then "Save PNG" (needs tools/save_server.py running).
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';

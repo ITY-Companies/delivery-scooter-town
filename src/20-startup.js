@@ -11,10 +11,12 @@ document.getElementById('titleStreak').textContent = save.streak
   : `🔥 Do ${DAILY_GOAL} deliveries a day to build a streak (bonus pay every day you keep it)`;
 
 function startGame(n) {
+  removeShowcase();                                                      // the main menu's parked rider (22-menu.js)
   document.getElementById('title').classList.add('hidden');
   document.getElementById('topbar').classList.remove('hidden');
   for (let i = 0; i < n; i++) { const p = new Player(i); players.push(p); makePanel(p); }
   layoutPanels();
+  if (pickedMap() !== 0) travelTo(pickedMap());                          // the map picked with the Map button
   for (let i = 0; i < 3; i++) spawnOrder();
   document.getElementById('camName').textContent = CAM_VIEWS[settings.camView || 0].name.toLowerCase();
   if (TOUCH) {

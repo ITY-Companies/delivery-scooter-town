@@ -1,0 +1,15 @@
+{
+  "name": "Stack & Dash",
+  "short_name": "Stack & Dash",
+  "description": "Deliver food on a scooter with a wobbly tower of boxes. Keep your balance and try not to ragdoll.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#9ad8ff",
+  "theme_color": "#173fb3",
+  "icons": [
+    { "src": "icon/web/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon/web/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -8,22 +8,35 @@ if (TOUCH) document.getElementById('shopBtn').textContent = '🛒 Shop';
 // ---------- renderer / scene ----------
 const renderer = new THREE.WebGLRenderer({ antialias: !TOUCH || devicePixelRatio < 2, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.5 : 2));
-// ---------- always landscape: everything lives in #app, which is turned sideways when the screen is upright ----------
+// ---------- always a landscape PHONE screen ----------
+// Everything lives in #app, which is always laid out as a landscape phone: APP_H (390) units tall and between 16:9 and
+// 19.5:9 wide. It is then scaled to fill the real screen (bars at the edges if the shape doesn't match), and turned
+// sideways when the screen is upright. So the game looks the same on a phone, a tablet and a big monitor.
+const APP_H = 390, APP_MIN_ASPECT = 16 / 9, APP_MAX_ASPECT = 19.5 / 9;
 const appEl = document.createElement('div'); appEl.id = 'app';
 for (const n of [...document.body.children]) if (n.tagName !== 'SCRIPT') appEl.appendChild(n);
 document.body.prepend(appEl);
-let ROTATED = false;
-const viewW = () => (ROTATED ? innerHeight : innerWidth), viewH = () => (ROTATED ? innerWidth : innerHeight);
-// screen point -> point inside #app (undoes the sideways turn)
-const toApp = (cx, cy) => (ROTATED ? [cy, innerWidth - cx] : [cx, cy]);
+let ROTATED = false, APP_W = 844, APP_SCALE = 1, APP_X = 0, APP_Y = 0;
+const viewW = () => APP_W, viewH = () => APP_H;
+// screen point -> point inside #app (undoes the scaling and the sideways turn)
+const toApp = (cx, cy) => (ROTATED ? [(cy - APP_Y) / APP_SCALE, (APP_X + APP_H * APP_SCALE - cx) / APP_SCALE]
+  : [(cx - APP_X) / APP_SCALE, (cy - APP_Y) / APP_SCALE]);
 function applyOrientation() {
   ROTATED = innerHeight > innerWidth;
   document.body.classList.toggle('rotated', ROTATED);
-  const W = viewW(), H = viewH();
-  Object.assign(appEl.style, { width: W + 'px', height: H + 'px' });
-  document.body.classList.toggle('short', H <= 420);
-  document.body.classList.toggle('small', H <= 520 || W <= 600);
-  renderer.setSize(W, H);
+  const long = ROTATED ? innerHeight : innerWidth, short = ROTATED ? innerWidth : innerHeight;   // the screen, as landscape
+  APP_W = Math.round(APP_H * clamp(long / short, APP_MIN_ASPECT, APP_MAX_ASPECT));
+  APP_SCALE = Math.min(long / APP_W, short / APP_H);
+  const w = APP_W * APP_SCALE, h = APP_H * APP_SCALE;                     // size on screen (before turning)
+  APP_X = ((ROTATED ? innerWidth - h : innerWidth - w) / 2);
+  APP_Y = ((ROTATED ? innerHeight - w : innerHeight - h) / 2);
+  Object.assign(appEl.style, {
+    width: APP_W + 'px', height: APP_H + 'px', transformOrigin: '0 0',
+    transform: ROTATED ? `translate(${APP_X + h}px, ${APP_Y}px) rotate(90deg) scale(${APP_SCALE})`
+      : `translate(${APP_X}px, ${APP_Y}px) scale(${APP_SCALE})`,
+  });
+  document.body.classList.add('short', 'small');                         // (always phone-sized)
+  renderer.setSize(APP_W, APP_H);
 }
 applyOrientation();
 renderer.shadowMap.enabled = true;
@@ -90,12 +103,12 @@ const campLocal = (c, lx, lz) => { const s = Math.sin(c.rot), co = Math.cos(c.ro
 async function loadModels() {
   const loader = new GLTFLoader(), toLambert = new Map();
   try {                                                                    // Dune Town terrain heights (built in Blender with the mesh)
-    const j = await (await fetch('assets/models/dune_height.json')).json();
+    const j = await (await fetch(`assets/models/dune_height.json?v=${DST_VERSION}`)).json();
     DUNE = { ...j, h: Float32Array.from(j.h) };
   } catch (e) { console.warn('dune_height.json not loaded: the desert stays flat', e.message); }
   await Promise.all(['scooter', 'bike', 'moto', 'dirt', 'truck', 'buggy', 'pickup', 'rider', 'box', 'car', 'dunes', ...KIT_FILES].map(async n => {
     try {
-      const gltf = await loader.loadAsync(`assets/models/${n}.glb`);
+      const gltf = await loader.loadAsync(`assets/models/${n}.glb?v=${DST_VERSION}`);
       gltf.scene.traverse(o => {
         if (!o.isMesh) return;
         o.castShadow = true; o.receiveShadow = true;

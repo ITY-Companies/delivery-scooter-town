@@ -1,5 +1,5 @@
 // =====================================================================
-//  Delivery Scooter Town: start-up loader
+//  Stack & Dash: start-up loader
 //  Loads the libraries, then the game's code files in order. All the code files share one scope,
 //  so a function or variable in one file can be used in any file (see "Code layout" in README.md).
 //  New file? Add it to the right list below; a file can only use things at load time from files above it.
@@ -30,24 +30,41 @@ const BEFORE_MODELS = [
   '15-tasks.js',           // the Tasks menu
   '16-snack-bag.js',       // the snack bag menu
   '17-settings-menu.js',   // the Settings menu
-  '18-shop.js',            // the Shop menu, upgrades, travelling between towns
+  '18-garage.js',          // Shop, Garage, Map picker, travelling between maps
+  '18b-battle-pass.js',    // Battle Pass: XP, tiers, free + Gold rewards
   '19-game-state.js',      // started / time / slow motion flags
 ];
 // Run once the 3D models have loaded (same order as before the split).
 const AFTER_MODELS = [
   '20-startup.js',         // build the town, Solo / Co-op buttons, first-play tutorial
   '21-effects.js',         // interior lights, exhaust smoke
-  '22-main-loop.js',       // update(), render(), the frame loop, debug hook
+  '22-menu.js',            // main menu lobby, records, How to play, pause menu
+  '23-main-loop.js',       // update(), render(), the frame loop (starts it, so it loads last), debug hook
 ];
+
+// Release version, taken from index.html (src/boot.js?v=...). Added to every file's address so that after an
+// update, players' browsers download the new files instead of mixing them with old cached ones.
+const VERSION = new URL(import.meta.url).searchParams.get('v') || 'dev';
+window.DST_VERSION = VERSION;
+const status = window.DST_LOAD || { progress() {}, done() {}, fail() {} };
 
 const load = file => new Promise((ok, fail) => {
   const s = document.createElement('script');
-  s.src = `src/${file}`;
+  s.src = `src/${file}?v=${VERSION}`;
   s.onload = ok;
   s.onerror = () => fail(new Error(`Could not load src/${file}`));
   document.head.append(s);
 });
 
-for (const f of BEFORE_MODELS) await load(f);
-await loadModels();   // defined in 03-scene.js
-for (const f of AFTER_MODELS) await load(f);
+try {
+  // progress bar: code files 0-15%, 3D models 15-95%, the rest 95-100%
+  for (const [i, f] of BEFORE_MODELS.entries()) { await load(f); status.progress(0.15 * (i + 1) / BEFORE_MODELS.length); }
+  THREE.DefaultLoadingManager.onProgress = (url, done, total) => status.progress(0.15 + 0.8 * done / total);
+  await loadModels();   // defined in 03-scene.js
+  for (const f of AFTER_MODELS) await load(f);
+  status.progress(1);
+  status.done();
+} catch (e) {
+  status.fail(e?.message || e);
+  throw e;
+}

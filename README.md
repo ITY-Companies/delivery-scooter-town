@@ -1,4 +1,6 @@
-# Delivery Scooter Town
+# Stack & Dash
+
+(Formerly Delivery Scooter Town. The repo and web address keep the old name so links keep working.)
 
 A low-poly browser game where you deliver food on a scooter, bike, or motorcycle with a wobbly tower of boxes on the back, and crash into things a lot.
 
@@ -11,6 +13,28 @@ python -m http.server 8123
 
 Then open http://localhost:8123. The game needs internet the first time so it can load Three.js and cannon-es from jsDelivr.
 
+## Publishing
+**Live:** https://ity-companies.github.io/delivery-scooter-town/ (GitHub Pages, repo `ITY-Companies/delivery-scooter-town`). Pushing to the Pages branch updates the site in a minute or two.
+
+**GoDaddy (like the other ITY games):** `npm start` runs `server.js`, a dependency-free Node server that serves only the game files (`index.html`, `style.css`, the manifest, `src/`, `assets/`, `icon/`) and `/healthz`. Locally: `npm run dev` serves it on port 8123.
+
+The game is a static website: no server code and no build step. Upload the folder as it is to any static host (GitHub Pages, Netlify, Cloudflare Pages, itch.io as an HTML game). All paths are relative, so it also works from a sub-folder such as `username.github.io/delivery-scooter-town/`.
+- **Files players need:** `index.html`, `style.css`, `manifest.webmanifest`, `src/`, `assets/`, `icon/`. `tools/` and `README.md` are only for making the game and can be left out.
+- **Every update:** raise the version number in `index.html`. It appears twice, as `style.css?v=1.0.0` and `src/boot.js?v=1.0.0`. Change both, for example to `1.0.1`. Browsers then download all the new files instead of mixing them with old cached ones (which can break the game).
+- **Link previews:** once the game has its web address, change the `og:image` line in `index.html` to the full address (e.g. `https://yoursite.com/icon/web/icon-512.png`) so Discord, WhatsApp, Facebook and X show the icon.
+- **Needs the internet:** Three.js, cannon-es and the Fredoka font load from jsDelivr / Google Fonts.
+- **Loading screen:** Solo stays greyed out with a progress bar until the town (about 10 MB of models) has loaded. If something fails (no connection, or a device without WebGL), players see a message and a Try again button instead of a frozen screen.
+
+## Menus
+- **Main menu (lobby):** your rider is parked on your current ride in front of your house, in the middle of the screen. Around it: your money and streak (top right), Shop, Garage, Records and Help buttons (left), today's deliveries and the 3 daily missions (right), and a big PLAY button (bottom right) with the 🗺️ Map button beside it. Rides and styles you pick in the Garage show on the parked rider straight away.
+- **Always a phone screen:** the game is always laid out as a landscape phone (390 units tall, 16:9 to 19.5:9 wide) and scaled to fit any screen, with dark bars at the edges if the shape doesn't match. On a computer it looks the same as on a phone, just bigger. The numbers are at the top of `src/03-scene.js` (`APP_H`, `APP_MIN_ASPECT`, `APP_MAX_ASPECT`).
+- **🛒 Shop** (lobby tile, pause menu, or 🛒 / **B** in the game): where you BUY. Tabs: Rides, Style (try on, then buy), Upgrades, Maps (new maps + City districts).
+- **🏍️ Garage** (lobby tile, pause menu): only what you OWN. My rides (pick your ride for each map) and My style (wear your helmets, suits and colours).
+- **🗺️ Map** (next to PLAY, or pause menu): pick the map you ride on. Maps you don't own link to Shop › Maps. Future maps are listed in `MAPS` (`18-garage.js`) and can be marked as a Battle Pass reward or a Shop exclusive (`soon: 'pass'` / `'shop'`).
+- **Style** (in the Shop and the Garage): three tabs. **Helmets** (Cyclist, Motorcycle, Bavarian, Viking, Scuba, Chef, Cowboy, Pirate, Party, Astronaut, Royal), **Suits** (full outfits: a matching suit for every helmet, such as Viking with a fur collar, Chef with an apron, Royal with a cape, plus Ninja, Zombie, Robot, Golden). A suit with a helmet badge is part of a set, and a **Complete the set** button puts on the other half and **Colours** (helmet, jacket, ride paint). Tap anything to try it on your rider. Items you own are worn straight away; new ones show a Buy button. Leaving without buying puts your old look back. To add a helmet: add it to `HATS` in `01-core.js` and draw it in `makeHat()` in `05-meshes.js`. To add a suit: add colours to `SKINS` in `01-core.js` (`hat:` links it to a helmet, `gear:` names its 3D pieces drawn in `makeSuitGear()` in `05-meshes.js`).
+- **Every other window** (Tasks, Snack bag, Settings, Records, Help, Pause) uses the same dark game look as the lobby.
+- **Pause:** press **Esc** or tap **⏸** in the top bar. The game also pauses by itself when you switch apps or tabs. From the pause menu: Resume, How to play, Settings, or **Save and quit to menu** (tap twice; money, rides, upgrades and records are kept, orders in progress are dropped).
+
 ## How it plays
 - **Stack and balance:** Pick up boxes inside a restaurant (see below) and load them onto your rack. The more boxes you stack, the more the tower wobbles. Lean with **Q / E** to fight the sway. If the tower tips past the red zone, the top box falls off. Ride over a fallen box slowly to scoop it back up.
 - **Rides:** The Scooter is stable with 3 boxes. The Cargo Bike carries 6 but wobbles like jelly. The Motorcycle carries 8 and is fast, so you have to slow down for corners.
@@ -21,7 +45,7 @@ Then open http://localhost:8123. The game needs internet the first time so it ca
 - **Co-op:** Two players on one keyboard in split screen. P1 drives with WASD and leans with Q/E. P2 drives with IJKL or the arrow keys and leans with U/O. Gamepads work too.
 
 ## 🏜️ Dune Town (the next town)
-The first town is the beginner town. Once you've saved up, unlock **Dune Town** in 🛒 Shop → Districts ($5,000), then tap **🚚 Travel** to drive there (and back the same way). It's a separate sandy desert town with adobe houses, domed houses, western saloons, cacti, palms and sand jumps, dirt roads, its own restaurants (🌯 Burrito Barn, 🌵 Cactus Cantina, 🥩 Desert BBQ), a gas station and food stands. It pays ×2.6 per box. Orders and errands only come from the town you're in.
+The first town is the beginner town. Once you've saved up, buy the **Dune Town** map in 🛒 Shop › Maps ($5,000), then pick it with the 🗺️ Map button next to PLAY (or in the pause menu). It's a separate sandy desert town with adobe houses, domed houses, western saloons, cacti, palms and sand jumps, dirt roads, its own restaurants (🌯 Burrito Barn, 🌵 Cactus Cantina, 🥩 Desert BBQ), a gas station and food stands. It pays ×2.6 per box. Orders and errands only come from the town you're in.
 - **The dunes:** Dune Town's streets open straight out into a huge sand country (about 900 × 760 m) that you can drive all over. It isn't square: a wobbly, egg-shaped desert with rolling wind-shaped dunes, eight rocky hills, a flat-topped **mesa** with slopes up to its top, an **oasis** pond ringed with palms, and a high sand ridge along its edge. It never rains in Dune Town.
 - **🏪 Outposts out in the dunes:** five more restaurants (🍹 Mirage Café, 🌶️ Canyon Grill, 🥞 Dune Diner, 🍗 Ranch Kitchen, 🥪 Nomad Deli), a gas station and a little hamlet with a 🍦 Ice Cream Hut, spread all over the desert on their own flat pads. Because the map is big, Dune Town orders give you about 1.8× more time, and customers wait longer. Driving uphill slows you, downhill speeds you up, and going fast over a sharp dune crest launches you into the air. Side slopes tip your box tower downhill. Ragdolls and lost boxes tumble down the slopes too.
 - **⛺ Desert camps:** Oasis Camp, Mesa Lookout (on top of the mesa), Dune Ranch, Rock Garden, Sunset Point, Scorpion Ridge, Cactus Flats and Nomad Tents. About a third of Dune Town's orders go out to a camp: the GPS takes you to the edge of town, then it's over the dunes. Camp orders pay extra.
@@ -35,13 +59,22 @@ The first town is the beginner town. Once you've saved up, unlock **Dune Town** 
 - **Suspension:** on the 4-wheelers the wheels stay on the ground while the body, driver and cargo bed ride on springs. Lean left or right (◀ ▶ / Q E) and the truck leans with you. It also rolls out of hard corners, squats when you accelerate, dives when you brake, and bounces after kerbs, bumps and dune landings.
 - They drive like the rides you know, with 4 wheels: the whole ride doesn't tip over like a bike, the front wheels steer, and the driver sits in the cab with both hands on the steering wheel. Balance still matters: your box tower sways on the bed and falls off in hard turns and bumps. Lean (◀ ▶) to keep it up. Crash hard and the driver is thrown out of the cab (ragdoll), and the boxes go flying.
 
+## 🎟️ Battle Pass (Season 1: Snow Rush)
+
+- Earn pass XP by playing: **+20 per delivery, +10 per star, +60 per daily mission**. Every 150 XP is a tier (20 tiers).
+- Each tier has a **free** reward and a **👑 Gold** reward. The Gold Pass costs $2,500 of in-game money, bought once from the pass screen.
+- Rewards: money, hats, skins and colours. The **Ski Beanie** and **Arctic** suit are pass-only, and tier 20 Gold unlocks the **🏔️ Snow Peak** map (playable when that map ships).
+- Something you already own pays out half its Shop price instead.
+- Open it from the **Pass** tile on the main menu or **🎟️ Pass** in the pause menu. A red number shows rewards waiting to be claimed.
+- Code: `src/18b-battle-pass.js`; saved in `save.bp`.
+
 ## Scoring, combos & challenges
 - **⭐ Delivery rating:** every finished order gets up to 3 stars: every box arrived (and the soup stayed in), you were speedy (30%+ of the time left), and you didn't crash while carrying it. A result card shows the stars, your pay, the tip and any combo bonus.
 - **🔥 Combo:** finish good deliveries (2+ stars) back to back, each within 2½ minutes of the last, and the pay multiplier grows: ×1.15, ×1.3 … up to ×2.2. A crash or a slow / sloppy delivery breaks it. The combo pill under your name shows the time left.
 - **Special orders** (after your first 3 deliveries): 🎂 fragile cake (smashes if it falls off), 🍜 hot soup (spills when your stack tilts, less pay the more you spill), 🍕 giant pizza (one huge wobbly box that catches the wind), ⭐ VIP rush (tight deadline, big pay).
 - **🏆 Daily challenges:** 3 new ones every day in 📋 Tasks (e.g. three-star deliveries, combos, big air with boxes, ragdoll flights) with cash rewards.
 - **🤸 Ragdoll flights:** after a crash you see how far you flew. Big wipeouts get extra slow motion, and your longest flight is saved. Your records are listed at the top of ⚙️ Settings.
-- **🎨 Style:** in the 🛒 Shop, buy helmet, jacket and ride-paint colours for Player 1. Buy once and switch any time.
+- **🎨 Style:** in the 🛒 Shop, buy helmet styles, suits, and helmet, jacket and ride-paint colours for Player 1. Buy once and switch any time.
 - **First time playing?** A short guided tutorial walks you through your first delivery (Skip any time). Gas starts to matter after your 2nd delivery, hunger and energy after your 4th. ⚙️ Settings → Gameplay can make them Relaxed (half as fast, you never pass out) or turn them Off.
 
 ## Life on the job
@@ -80,11 +113,14 @@ The game's code is in `src/`, one file per part of the game. The number in front
 | `11-robberies.js` | Night robberies, and things flying into people |
 | `12-events.js` / `13-day-night.js` | Rain, wind, jams, rush and party orders / the clock, street lights, night windows |
 | `14-hud.js` | On-screen panels, minimap, banners, result cards |
-| `15-tasks.js` … `18-shop.js` | The Tasks, Snack bag, Settings and Shop menus |
+| `15-tasks.js` … `17-settings-menu.js` | The Tasks, Snack bag and Settings windows |
+| `18-garage.js` | Shop (Rides, Style, Upgrades, Maps), Garage (owned rides + style), the Map picker, travelling between maps |
+| `18b-battle-pass.js` | Battle Pass: XP from deliveries and missions, 20 tiers of free + Gold rewards, the pass screen |
 | `19-game-state.js` | Started / time / slow-motion flags |
 | `20-startup.js` | Runs after the models load: builds the town, Solo / Co-op buttons, the tutorial |
 | `21-effects.js` | Interior lights, exhaust smoke |
-| `22-main-loop.js` | `update()`, `render()`, the frame loop, and the `window.__dst` debug hook |
+| `22-menu.js` | Main menu lobby (with your parked rider), records, How to play, pause menu |
+| `23-main-loop.js` | `update()`, `render()`, the frame loop (it starts the game running, so it loads last), and the `window.__dst` debug hook |
 
 How it fits together:
 - All the files share one scope, so a function or variable from any file can be used in any other. To find where something is defined, search `src/` for `function name` or `const name`.

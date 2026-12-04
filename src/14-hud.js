@@ -46,6 +46,26 @@ function makePanel(p) {
       <div class="need"><span>⚡</span><div class="nbar"><i class="ene"></i></div><b class="enev"></b></div></div></div>
     <canvas class="minimap" width="170" height="170"></canvas><div class="prompt hidden"></div><div class="toasts"></div><div class="crash"></div>`;
   panelsEl.appendChild(el);
+  if (TOUCH && p.idx === 0) {                                            // phone: camera + reset buttons sit under the info, top left
+    const quick = document.createElement('div'); quick.className = 'quick';
+    // camera view + reset: small pills in the very top-left corner (like Settings / Pause on the right)
+    let corner = document.getElementById('cornerL');
+    if (!corner) { corner = document.createElement('div'); corner.id = 'cornerL'; document.getElementById('topbar').after(corner); }
+    corner.append(document.getElementById('camBtn'), document.querySelector('.tb.reset'));
+    // second row: snack bag + shop (out of the top bar), drawn as square buttons like the two above
+    const bag = document.getElementById('bagBtn'), shop = document.getElementById('shopBtn');
+    if (!bag.classList.contains('tb')) {
+      const cnt = document.getElementById('bagCount'), sm = document.createElement('small'); sm.append(cnt);
+      bag.replaceChildren('🎒', sm); shop.innerHTML = '🛒<small>shop</small>';
+      bag.classList.add('tb'); shop.classList.add('tb');
+    }
+    quick.append(bag, shop);
+    // dashboard: balance meter on top, then hunger + energy to the left of the speed / gas gauge
+    const dash = el.querySelector('.dash'), row = document.createElement('div'); row.className = 'dashrow';
+    row.append(el.querySelector('.needs'), el.querySelector('.gauge'));
+    dash.append(el.querySelector('.balance'), row);
+    el.querySelector('.info').appendChild(quick);
+  }
   const q = s => el.querySelector(s);
   p.panel = { el, name: q('.name'), stackinfo: q('.stackinfo'), needle: q('.needle'), orders: q('.orders'), map: q('.minimap').getContext('2d'),
     toasts: q('.toasts'), crash: q('.crash'), gauge: q('.gauge').getContext('2d'), hun: q('.hun'), ene: q('.ene'), hunv: q('.hunv'), enev: q('.enev'),

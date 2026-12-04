@@ -1,6 +1,6 @@
 'use strict';
 // =====================================================================
-//  Delivery Scooter Town
+//  Stack & Dash
 //  Arcade delivery game: stack boxes, keep balance, ragdoll a lot.
 // =====================================================================
 
@@ -29,7 +29,7 @@ const DISTRICTS = [
 ];
 const worldOf = di => DISTRICTS[di]?.world || 0;
 const WORLDS = [
-  { name: 'Delivery Scooter Town', icon: '🏙️', spawn: [3, 18, 0] },     // [x, z, yaw]
+  { name: 'the City', icon: '🏙️', spawn: [3, 18, 0] },     // [x, z, yaw]
   { name: 'Dune Town', icon: '🏜️', spawn: [627, -30, 0] },
 ];
 
@@ -93,7 +93,7 @@ const PLAYER_COLORS = [{ helmet: 0xff8c1a, shirt: 0xffd23f, css: '#ff8c1a' }, { 
 const SAVE_KEY = 'dst_save_v1';
 const defaultSave = () => ({ money: 60, owned: { scooter: true }, veh: ['scooter', 'scooter'], vehD: ['truck', 'truck'], up: { engine: 0, rack: 0, gyro: 0, tank: 0, bag: 0 }, bag: [],
   districts: [true, false, false], streak: 0, best: 0, lastStreakDay: null, todayDay: null, todayDeliveries: 0, total: 0, ragdolls: 0,
-  bestCombo: 0, bestFlight: 0, stars3: 0, cos: { helmet: null, shirt: null, paint: null }, cosOwned: [], daily: null, tutDone: false });
+  bestCombo: 0, bestFlight: 0, stars3: 0, cos: { helmet: null, shirt: null, paint: null, hat: null, skin: null }, cosOwned: [], daily: null, tutDone: false });
 let save;
 try { save = Object.assign(defaultSave(), JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { save = defaultSave(); }
 save.up = Object.assign(defaultSave().up, save.up);
@@ -139,7 +139,9 @@ const CHALLENGES = {
 function lookFor(idx) {                                                  // player colours + player 1's bought style
   const base = PLAYER_COLORS[idx];
   if (idx !== 0) return base;
-  return { ...base, helmet: save.cos.helmet ?? base.helmet, shirt: save.cos.shirt ?? base.shirt };
+  const skin = SKINS[save.cos.skin]?.look;                              // a skin recolours the whole outfit (its jacket wins)
+  return { ...base, helmet: save.cos.helmet ?? base.helmet, shirt: skin?.Shirt ?? save.cos.shirt ?? base.shirt,
+    hat: HATS[save.cos.hat] ? save.cos.hat : null, extra: skin ? { ...skin } : undefined, gear: SKINS[save.cos.skin]?.gear };
 }
 function ensureDaily() {                                                // pick today's 3 challenges (seeded by the date)
   const day = dayKey();
@@ -155,7 +157,7 @@ function chal(id, amount) {                                              // prog
   if (!D.ids.includes(id) || D.done[id]) return;
   D.prog[id] = C.max ? Math.max(D.prog[id] || 0, amount) : (D.prog[id] || 0) + amount;
   if (D.prog[id] >= C.goal) {
-    D.done[id] = true; save.money += C.reward; sfx('coin');
+    D.done[id] = true; save.money += C.reward; sfx('coin'); passXP(PASS_XP.mission);
     banner(`🏆 Challenge complete: ${C.text}! +$${C.reward}`, 5);
   }
   persist();
@@ -167,6 +169,47 @@ const STYLE = {
   shirt: { label: 'Jacket', price: 40, opts: [0xff5a5f, 0x2ec4b6, 0x4d96ff, 0xff9f1c, 0x6a4c93, 0x2b2d42, 0xffafcc, 0x8ac926] },
   paint: { label: 'Ride paint', price: 60, opts: [0x1d2433, 0xf1f1f1, 0xffd23f, 0x2a9d8f, 0xe63946, 0x9b5de5, 0xff9f1c, 0x6bcb77] },
 };
+// Helmet styles: each swaps the classic helmet for its own model (see makeHat in 05-meshes.js).
+// color: true = painted in your helmet colour.
+const HATS = {
+  cyclist: { name: 'Cyclist', icon: '🚴', price: 120, color: true },
+  moto: { name: 'Motorcycle', icon: '🏍️', price: 180, color: true },
+  bavarian: { name: 'Bavarian', icon: '🥨', price: 160 },
+  viking: { name: 'Viking', icon: '🪓', price: 220 },
+  scuba: { name: 'Scuba', icon: '🤿', price: 200 },
+  chef: { name: 'Chef', icon: '👨‍🍳', price: 150 },
+  cowboy: { name: 'Cowboy', icon: '🤠', price: 170 },
+  pirate: { name: 'Pirate', icon: '🏴‍☠️', price: 210 },
+  party: { name: 'Party', icon: '🥳', price: 90, color: true },
+  astronaut: { name: 'Astronaut', icon: '🧑‍🚀', price: 350 },
+  crown: { name: 'Royal', icon: '👑', price: 500 },
+  beanie: { name: 'Ski Beanie', icon: '🧶', price: 0, pass: true },     // pass: only from the Battle Pass
+};
+// Skins: full outfits. look = colours for the rider model's materials (Shirt, Pants, Shoe, Bag, Skin...).
+// Suits: hat = the helmet style it matches (a set), gear = 3D pieces on the body (makeSuitGear in 05-meshes.js).
+const SKINS = {
+  racer: { name: 'Racer', icon: '🚴', price: 140, hat: 'cyclist', gear: 'racer', look: { Shirt: 0xffd23f, Pants: 0x16161d, Shoe: 0xf4f4f4, Sock: 0xf4f4f4, Bag: 0x3a86ff } },
+  biker: { name: 'Biker', icon: '🏍️', price: 200, hat: 'moto', gear: 'biker', look: { Shirt: 0x1d1d22, Pants: 0x2b2d42, Shoe: 0x1d1d22, Sock: 0x1d1d22, Bag: 0x3a3a44 } },
+  lederhosen: { name: 'Lederhosen', icon: '🥨', price: 180, hat: 'bavarian', gear: 'lederhosen', look: { Shirt: 0xf4f4f4, Pants: 0x7a4a24, Shoe: 0x5a3a1e, Sock: 0xf4f4f4, Bag: 0x2f6b3a } },
+  viking: { name: 'Viking', icon: '🪓', price: 240, hat: 'viking', gear: 'viking', look: { Shirt: 0x8b5a2b, Pants: 0x4a3b2a, Shoe: 0x3b2418, Sock: 0x6e4420, Bag: 0x5c4033 } },
+  diver: { name: 'Diver', icon: '🤿', price: 220, hat: 'scuba', gear: 'diver', look: { Shirt: 0x16161d, Pants: 0x16161d, Shoe: 0x1e88e5, Sock: 0x16161d, Bag: 0xffd23f } },
+  chef: { name: 'Chef', icon: '🧑‍🍳', price: 150, hat: 'chef', gear: 'apron', look: { Shirt: 0xf4f4f4, Pants: 0x3a3a44, Shoe: 0x1d1d22, Bag: 0xe63946 } },
+  cowboy: { name: 'Cowboy', icon: '🤠', price: 190, hat: 'cowboy', gear: 'cowboy', look: { Shirt: 0xc0392b, Pants: 0x2f4b7c, Shoe: 0x6e4420, Sock: 0x6e4420, Bag: 0x8b5a2b } },
+  pirate: { name: 'Pirate', icon: '🏴‍☠️', price: 230, hat: 'pirate', gear: 'pirate', look: { Shirt: 0xf4f4f4, Pants: 0x1d1d22, Shoe: 0x1d1d22, Sock: 0x1d1d22, Bag: 0x6e4420 } },
+  party: { name: 'Party', icon: '🥳', price: 110, hat: 'party', gear: 'party', look: { Shirt: 0xff4fa3, Pants: 0x9b5de5, Shoe: 0xffd23f, Sock: 0x7ee081, Bag: 0x3a86ff } },
+  space: { name: 'Spacesuit', icon: '🚀', price: 260, hat: 'astronaut', gear: 'space', look: { Shirt: 0xeef1f5, Pants: 0xdfe4ea, Shoe: 0x8d99a6, Sock: 0xdfe4ea, Bag: 0xff8c1a } },
+  royal: { name: 'Royal', icon: '👑', price: 550, hat: 'crown', gear: 'royal', look: { Shirt: 0x6a1b9a, Pants: 0xf4f4f4, Shoe: 0x1d1d22, Sock: 0xf4f4f4, Bag: 0xffc83d } },
+  arctic: { name: 'Arctic', icon: '🐧', price: 0, pass: true, hat: 'beanie', gear: 'scarf', look: { Shirt: 0xe8f4ff, Pants: 0x3a86ff, Shoe: 0xffffff, Sock: 0xe8f4ff, Bag: 0x3a86ff } },
+  ninja: { name: 'Ninja', icon: '🥷', price: 180, look: { Shirt: 0x1f1f28, Pants: 0x1f1f28, Shoe: 0x0f0f14, Sock: 0x0f0f14, Bag: 0x8a1325 } },
+  zombie: { name: 'Zombie', icon: '🧟', price: 220, look: { Skin: 0x93b872, Shirt: 0x5b6b4a, Pants: 0x4a3b2a, Shoe: 0x2b2420, Bag: 0x3f4a33 } },
+  alien: { name: 'Alien', icon: '👽', price: 260, look: { Skin: 0x7ee081, Shirt: 0x6a4c93, Pants: 0x2b2d42, Shoe: 0xc77dff, Bag: 0x2b2d42 } },
+  robot: { name: 'Robot', icon: '🤖', price: 300, look: { Skin: 0xb8c2cc, Shirt: 0x8d99a6, Pants: 0x5c6773, Shoe: 0x3a4250, Sock: 0x5c6773, Bag: 0x3a86ff } },
+  clown: { name: 'Clown', icon: '🤡', price: 200, look: { Shirt: 0xff4fa3, Pants: 0x3a86ff, Shoe: 0xe63946, Sock: 0xffd23f, Bag: 0x7ee081 } },
+  tiger: { name: 'Tiger', icon: '🐯', price: 240, look: { Shirt: 0xff8c1a, Pants: 0x1d1d22, Shoe: 0xf4f4f4, Bag: 0x1d1d22 } },
+  neon: { name: 'Neon', icon: '⚡', price: 320, look: { Shirt: 0x39ff14, Pants: 0x16161d, Shoe: 0xff2bd6, Sock: 0x39ff14, Bag: 0xff2bd6 } },
+  gold: { name: 'Golden', icon: '🏆', price: 600, look: { Shirt: 0xffc83d, Pants: 0xd4a017, Shoe: 0xffd700, Sock: 0xffd700, Bag: 0xb8860b } },
+};
+const suitFor = hat => Object.keys(SKINS).find(k => SKINS[k].hat === hat);   // the suit that matches a helmet style
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* storage blocked */ } }
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 function yesterdayKey() { const d = new Date(); d.setDate(d.getDate() - 1); return dayKey(d); }
@@ -180,7 +223,7 @@ const streakMult = () => 1 + Math.min(save.streak, 10) * 0.05;
 
 // ---------- settings (saved on this device) ----------
 const SETTINGS_KEY = 'dst_settings_v1';
-const settings = { master: 0.8, engine: 0.7, sfx: 0.8, quality: 'medium', shadows: true, resScale: 1, viewDist: 'normal', fps: false, needs: 'full' };
+const settings = { master: 0.8, engine: 0.7, sfx: 0.8, quality: 'medium', shadows: true, resScale: 1, viewDist: 'normal', fps: false, needs: 'full', steer: 'stick' };
 try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch (e) { /* fresh settings */ }
 // survival needs ease in: gas after your 2nd delivery, hunger & energy after your 4th (and Settings can relax or switch them off)
 const fuelOn = () => settings.needs !== 'off' && save.total >= 2;
@@ -222,5 +265,6 @@ function sfx(type) {
     else if (type === 'event') set('square', 520, 780, 0.3, 0.05);
     else if (type === 'boing') set('sine', 200, 900, 0.3, 0.1);
     else if (type === 'eat') set('triangle', 700, 350, 0.18, 0.09);
+    else if (type === 'click') set('triangle', 620, 940, 0.06, 0.05);
   } catch (e) { /* audio unavailable */ }
 }

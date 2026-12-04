@@ -9,7 +9,8 @@ const QUALITY = {   // pixel ratio cap, sun shadow map size
 function fogFar() { return { near: 150, normal: 230, far: 330 }[settings.viewDist] || 230; }
 function applyGraphics() {
   const q = QUALITY[settings.quality] || QUALITY.medium;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, q.dpr) * settings.resScale);
+  // the phone-sized screen is scaled up to fit the real one: render at the real screen's sharpness, within the quality cap
+  renderer.setPixelRatio(Math.min(Math.min(devicePixelRatio, q.dpr) * APP_SCALE, q.dpr * 2) * settings.resScale);
   renderer.setSize(viewW(), viewH());
   const shadowsChanged = renderer.shadowMap.enabled !== settings.shadows;
   renderer.shadowMap.enabled = settings.shadows; sun.castShadow = settings.shadows;
@@ -20,6 +21,7 @@ function applyGraphics() {
   scene.fog.near = settings.viewDist === 'far' ? 100 : settings.viewDist === 'near' ? 55 : 70;
   if (!events.rain) scene.fog.far = fogFar();
   document.getElementById('fps').classList.toggle('hidden', !settings.fps);
+  document.body.classList.toggle('steerbtns', settings.steer === 'buttons');   // touch: ◀ ▶ buttons instead of the joystick
 }
 function renderSettings() {
   document.getElementById('records').textContent = `🏅 Your records: ${save.total} deliveries · ⭐⭐⭐ ${save.stars3} perfect · 🔥 best combo ×${save.bestCombo} · 🤸 longest flight ${save.bestFlight.toFixed(1)} m · 💥 ${save.ragdolls} ragdolls`;
@@ -56,6 +58,13 @@ document.getElementById('settings').addEventListener('click', e => {
   const k = b.parentElement.dataset.seg, v = b.dataset.v;
   settings[k] = v === 'true' ? true : v === 'false' ? false : v;
   applyGraphics(); saveSettings(); renderSettings();
+});
+// tabs: Sound / Controls / Gameplay / Graphics
+document.querySelector('#settings .settabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-stab]'); if (!b) return;
+  for (const t of b.parentElement.children) t.classList.toggle('on', t === b);
+  for (const sec of document.querySelectorAll('#settings .setsec')) sec.classList.toggle('hidden', sec.dataset.sec !== b.dataset.stab);
+  sfx('click');
 });
 document.getElementById('settingsBtn').addEventListener('click', () => toggleSettings());
 document.getElementById('titleSettings').addEventListener('click', () => toggleSettings(true));
