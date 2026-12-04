@@ -521,3 +521,8 @@ body.short #tbtns { grid-template-columns: 34px 34px 52px 34px 34px; }
 #tbtns .tb { grid-column: auto; }
 #tbtns .reset { grid-area: reset; } #tbtns .yeet { grid-area: yeet; } #tbtns .use { grid-area: use; } #tbtns .brake { grid-area: brake; }
 #tbtns .lean[data-v="-1"] { grid-area: leanL; } #tbtns .lean[data-v="1"] { grid-area: leanR; } #tbtns .gas { grid-area: gas; }
+/* phone: camera view + reset buttons in the top-left corner, under the info panel */
+.ppanel .quick { display: flex; gap: 6px; pointer-events: auto; margin-top: 2px; }
+.ppanel .quick .tb, body.short .ppanel .quick #camBtn { position: static; width: 54px; height: 40px; font-size: 16px; border-radius: 12px; padding: 0; background: rgba(29,36,51,.72); }
+.ppanel .quick .tb small { font-size: 7.5px; }
+#tbtns { grid-template-areas: "yeet yeet brake use use" "leanL leanL gas leanR leanR"; }

@@ -46,6 +46,11 @@ function makePanel(p) {
       <div class="need"><span>⚡</span><div class="nbar"><i class="ene"></i></div><b class="enev"></b></div></div></div>
     <canvas class="minimap" width="170" height="170"></canvas><div class="prompt hidden"></div><div class="toasts"></div><div class="crash"></div>`;
   panelsEl.appendChild(el);
+  if (TOUCH && p.idx === 0) {                                            // phone: camera + reset buttons sit under the info, top left
+    const quick = document.createElement('div'); quick.className = 'quick';
+    quick.append(document.getElementById('camBtn'), document.querySelector('#tbtns .reset'));
+    el.querySelector('.info').appendChild(quick);
+  }
   const q = s => el.querySelector(s);
   p.panel = { el, name: q('.name'), stackinfo: q('.stackinfo'), needle: q('.needle'), orders: q('.orders'), map: q('.minimap').getContext('2d'),
     toasts: q('.toasts'), crash: q('.crash'), gauge: q('.gauge').getContext('2d'), hun: q('.hun'), ene: q('.ene'), hunv: q('.hunv'), enev: q('.enev'),
