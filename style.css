@@ -713,3 +713,37 @@ body.showroom #eventBanner { top: 60px; }   /* (purchase messages below the Shop
 .hcard { position: relative; }
 .hset { position: absolute; top: 3px; right: 4px; text-decoration: none; font-size: 8.5px; font-weight: 700; color: #ffd23f; background: rgba(255,210,63,.25); border-radius: 999px; padding: 0 4px; line-height: 18px; }
 .gbtn.setbtn { width: 100%; margin-top: 8px; background: linear-gradient(180deg, #ffd23f, #ff9f1c); color: #1d2433; font-size: 13px; }
+
+/* =====================================================================
+   BATTLE PASS buttons: shine sweep, a hop and wiggle, glow ripple, bobbing icon
+   ===================================================================== */
+.mtile.pass, .pauserow [data-pause="pass"] {
+  background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.8) 50%, transparent 65%) no-repeat, linear-gradient(160deg, #d77dff, #7b2cbf 70%, #5a189a);
+  background-size: 260% 100%, 100% 100%; color: #fff; border-color: #ffd23f; text-shadow: 0 1px 0 rgba(0,0,0,.35);
+  animation: passShine 3s ease-in-out infinite, passHop 3s ease-in-out infinite;
+}
+.mtile.pass::before, .pauserow [data-pause="pass"]::before {          /* golden ring that ripples out */
+  content: ''; position: absolute; inset: -3px; border-radius: inherit; border: 3px solid #ffd23f; pointer-events: none;
+  animation: passRipple 1.5s ease-out infinite;
+}
+.mtile.pass b { display: inline-block; animation: passBob 1.5s ease-in-out infinite; }
+.mtile.pass::after {                                                   /* little "S1" ribbon */
+  content: '❄️ S1'; position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  font-size: 8.5px; font-weight: 700; color: #fff; background: #3a86ff; border: 2px solid #fff; border-radius: 999px; padding: 0 5px; line-height: 13px;
+}
+.passbadge:not(.hidden) { animation: passBadge 0.9s ease-in-out infinite; }
+.mtile.pass:active, .pauserow [data-pause="pass"]:active { animation: none; transform: translateY(3px); }
+@keyframes passShine { 0% { background-position: 160% 0, 0 0; } 45%, 100% { background-position: -60% 0, 0 0; } }
+@keyframes passHop {
+  0%, 55%, 100% { transform: none; }
+  62% { transform: translateY(-5px) scale(1.08) rotate(-5deg); }
+  69% { transform: translateY(-2px) scale(1.08) rotate(5deg); }
+  76% { transform: scale(1.05) rotate(-3deg); }
+  83% { transform: scale(1.02) rotate(1deg); }
+}
+@keyframes passRipple { 0% { transform: scale(1); opacity: .95; } 100% { transform: scale(1.35); opacity: 0; } }
+@keyframes passBob { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-3px) rotate(6deg); } }
+@keyframes passBadge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) {
+  .mtile.pass, .pauserow [data-pause="pass"], .mtile.pass::before, .pauserow [data-pause="pass"]::before, .mtile.pass b, .passbadge { animation: none !important; }
+}
