@@ -451,3 +451,15 @@ button.back { background: #ffd23f; color: #1d2433; border: 2px solid #fff; borde
 #stylePanel .gbtns { position: sticky; bottom: -12px; margin: 8px -14px -12px; padding: 8px 14px 12px; background: rgba(20,32,51,.98); border-top: 2px solid rgba(255,255,255,.12); }
 .overlay .card { overflow-x: hidden; }
 .overlay .setrow > button { background: rgba(255,255,255,.16); border: 2px solid rgba(255,255,255,.3); }
+
+/* Style screen: helmet / skin cards */
+.stabs { margin: 0 0 4px; justify-content: space-between; }
+.stabs button { flex: 1; padding: 5px 4px; font-size: 12px; }
+.hgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.hcard { min-width: 0; height: 70px; padding: 3px 2px; border-radius: 12px; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.2); box-shadow: none; color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 10px; line-height: 1.1; }
+.hcard i { font-style: normal; font-size: 24px; line-height: 1; }
+.hcard b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }
+.hcard em { font-style: normal; font-size: 10px; color: #ffd23f; }
+.hcard em.ok { color: #7ee081; }
+.hcard.on { border-color: #ffd23f; background: rgba(255,210,63,.25); }

@@ -23,7 +23,7 @@ The game is a static website: no server code and no build step. Upload the folde
 - **Main menu (lobby):** your rider is parked on your current ride in front of your house, in the middle of the screen. Around it: your money and streak (top right), Garage, Style, Records and Help buttons (left), today's deliveries and the 3 daily missions (right), and a big PLAY button (bottom right). Rides and styles you pick in the Garage show on the parked rider straight away.
 - **Always a phone screen:** the game is always laid out as a landscape phone (390 units tall, 16:9 to 19.5:9 wide) and scaled to fit any screen, with dark bars at the edges if the shape doesn't match. On a computer it looks the same as on a phone, just bigger. The numbers are at the top of `src/03-scene.js` (`APP_H`, `APP_MIN_ASPECT`, `APP_MAX_ASPECT`).
 - **Garage** (lobby tile, or 🛒 / **B** in the game): a showroom with your ride in 3D. Browse every ride with ◀ ▶ or the strip at the bottom, see its speed, boxes and balance, then buy it or ride it. Tabs for Upgrades, Towns (unlock districts, travel) and Style.
-- **Style:** tap a helmet, jacket or ride-paint colour to try it on your rider. Colours you own are worn straight away; new ones show a Buy button. Leaving without buying puts your old look back.
+- **Style:** three tabs. **Helmets** (Cyclist, Motorcycle, Bavarian, Viking, Scuba, Chef, Cowboy, Pirate, Party, Astronaut, Royal), **Skins** (full outfits like Ninja, Zombie, Robot, Golden) and **Colours** (helmet, jacket, ride paint). Tap anything to try it on your rider. Items you own are worn straight away; new ones show a Buy button. Leaving without buying puts your old look back. To add a helmet: add it to `HATS` in `01-core.js` and draw it in `makeHat()` in `05-meshes.js`. To add a skin: add colours to `SKINS` in `01-core.js`.
 - **Every other window** (Tasks, Snack bag, Settings, Records, Help, Pause) uses the same dark game look as the lobby.
 - **Pause:** press **Esc** or tap **⏸** in the top bar. The game also pauses by itself when you switch apps or tabs. From the pause menu: Resume, How to play, Settings, or **Save and quit to menu** (tap twice; money, rides, upgrades and records are kept, orders in progress are dropped).
 
@@ -57,7 +57,7 @@ The first town is the beginner town. Once you've saved up, unlock **Dune Town** 
 - **Special orders** (after your first 3 deliveries): 🎂 fragile cake (smashes if it falls off), 🍜 hot soup (spills when your stack tilts, less pay the more you spill), 🍕 giant pizza (one huge wobbly box that catches the wind), ⭐ VIP rush (tight deadline, big pay).
 - **🏆 Daily challenges:** 3 new ones every day in 📋 Tasks (e.g. three-star deliveries, combos, big air with boxes, ragdoll flights) with cash rewards.
 - **🤸 Ragdoll flights:** after a crash you see how far you flew. Big wipeouts get extra slow motion, and your longest flight is saved. Your records are listed at the top of ⚙️ Settings.
-- **🎨 Style:** in the 🛒 Shop, buy helmet, jacket and ride-paint colours for Player 1. Buy once and switch any time.
+- **🎨 Style:** in the 🛒 Shop, buy helmet styles, skins, and helmet, jacket and ride-paint colours for Player 1. Buy once and switch any time.
 - **First time playing?** A short guided tutorial walks you through your first delivery (Skip any time). Gas starts to matter after your 2nd delivery, hunger and energy after your 4th. ⚙️ Settings → Gameplay can make them Relaxed (half as fast, you never pass out) or turn them Off.
 
 ## Life on the job

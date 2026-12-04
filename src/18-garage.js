@@ -144,8 +144,14 @@ document.getElementById('shop').addEventListener('click', e => {
 });
 document.getElementById('shopBtn').addEventListener('click', () => toggleShop());
 
-// ---------- style: tap a colour to try it on; owned colours are worn straight away, new ones need "Buy" ----------
+// ---------- style: tap anything to try it on; owned items are worn straight away, new ones need "Buy" ----------
+// slots: hat + skin (named items, HATS / SKINS in 01-core.js) and helmet / shirt / paint (colours, STYLE)
 let stylePrev = null;                                                    // { slot, c } being tried on (not bought yet)
+let styleTab = 'hat';
+const ITEM_SLOTS = { hat: HATS, skin: SKINS };
+const styleItem = (slot, c) => ITEM_SLOTS[slot]
+  ? { name: ITEM_SLOTS[slot][c].name, price: ITEM_SLOTS[slot][c].price }
+  : { name: STYLE[slot].label.toLowerCase(), price: STYLE[slot].price };
 function renderStyle() {
   const $ = id => document.getElementById(id);
   $('styleMoney').textContent = `💰 ${money$(save.money)}`;
@@ -153,18 +159,34 @@ function renderStyle() {
   if (stylePrev) cos[stylePrev.slot] = stylePrev.c;
   buildShowcase(curRide(), cos);
   const hex = c => '#' + new THREE.Color(c).getHexString();
-  let html = '<div class="gname">🎨 Your look</div><p class="gdesc">Tap a colour to try it on.</p>';
-  for (const [slot, S] of Object.entries(STYLE)) {
-    const sw = S.opts.map(c => {
-      const owned = save.cosOwned.includes(`${slot}:${c}`), on = cos[slot] === c;
-      return `<button class="sw ${on ? 'on' : ''}" data-style="${slot}" data-c="${c}" style="background:${hex(c)}">${on ? '✓' : owned ? '' : '<small>$</small>'}</button>`;
-    }).join('');
-    html += `<div class="ssec"><div class="sth">${{ helmet: '⛑️', shirt: '🧥', paint: '🎨' }[slot]} ${S.label} <small>${money$(S.price)} each</small></div>
-      <div class="swatches"><button class="sw def ${cos[slot] == null ? 'on' : ''}" data-style="${slot}" data-c="default">Default</button>${sw}</div></div>`;
+  const owned = (slot, c) => save.cosOwned.includes(`${slot}:${c}`);
+  const tabs = [['hat', '⛑️ Helmets'], ['skin', '👕 Skins'], ['colors', '🎨 Colours']];
+  let html = `<div class="tabs stabs">${tabs.map(([k, l]) => `<button data-stab="${k}" class="${styleTab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  if (ITEM_SLOTS[styleTab]) {
+    const slot = styleTab, L = ITEM_SLOTS[slot];
+    html += `<p class="gdesc">${slot === 'hat' ? 'Pick a helmet style. 🎨 ones take your helmet colour.' : 'A skin changes your whole outfit.'} Tap to try it on.</p>
+      <div class="hgrid"><button class="hcard ${cos[slot] == null ? 'on' : ''}" data-style="${slot}" data-c="default"><i>${slot === 'hat' ? '⛑️' : '🧥'}</i><b>Classic</b><em class="ok">Free</em></button>`;
+    for (const [k, it] of Object.entries(L)) {
+      const on = cos[slot] === k, mine = owned(slot, k);
+      html += `<button class="hcard ${on ? 'on' : ''}" data-style="${slot}" data-c="${k}"><i>${it.icon}</i><b>${it.name}${it.color ? ' 🎨' : ''}</b>
+        <em class="${mine ? 'ok' : ''}">${on && mine ? '✓ Wearing' : mine ? 'Owned' : money$(it.price)}</em></button>`;
+    }
+    html += '</div>';
+  } else {
+    html += '<p class="gdesc">Tap a colour to try it on.</p>';
+    for (const [slot, S] of Object.entries(STYLE)) {
+      const sw = S.opts.map(c => {
+        const on = cos[slot] === c;
+        return `<button class="sw ${on ? 'on' : ''}" data-style="${slot}" data-c="${c}" style="background:${hex(c)}">${on ? '✓' : owned(slot, c) ? '' : '<small>$</small>'}</button>`;
+      }).join('');
+      const note = slot === 'shirt' && cos.skin ? '<small>(your skin covers it)</small>' : `<small>${money$(S.price)} each</small>`;
+      html += `<div class="ssec"><div class="sth">${{ helmet: '⛑️', shirt: '🧥', paint: '🎨' }[slot]} ${S.label} ${note}</div>
+        <div class="swatches"><button class="sw def ${cos[slot] == null ? 'on' : ''}" data-style="${slot}" data-c="default">Default</button>${sw}</div></div>`;
+    }
   }
   if (stylePrev) {
-    const S = STYLE[stylePrev.slot], poor = save.money < S.price;
-    html += `<div class="gbtns"><button class="gbtn buy" data-buystyle="1" ${poor ? 'disabled' : ''}>${poor ? `Need ${money$(S.price - save.money)} more` : `Buy this ${S.label.toLowerCase()} · ${money$(S.price)}`}</button>
+    const it = styleItem(stylePrev.slot, stylePrev.c), poor = save.money < it.price;
+    html += `<div class="gbtns"><button class="gbtn buy" data-buystyle="1" ${poor ? 'disabled' : ''}>${poor ? `Need ${money$(it.price - save.money)} more` : `Buy ${it.name} · ${money$(it.price)}`}</button>
       <button class="gbtn" data-cancelstyle="1">✕</button></div>`;
   }
   $('stylePanel').innerHTML = html;
@@ -172,18 +194,19 @@ function renderStyle() {
 document.getElementById('styleScreen').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'closeStyle') { toggleStyle(false); return; }
+  if (b.dataset.stab) { styleTab = b.dataset.stab; sfx('click'); renderStyle(); document.getElementById('stylePanel').scrollTop = 0; return; }
   if (b.dataset.cancelstyle) { stylePrev = null; renderStyle(); return; }
   if (b.dataset.buystyle && stylePrev) {
-    const { slot, c } = stylePrev, S = STYLE[slot];
-    if (save.money < S.price) return;
-    save.money -= S.price; save.cosOwned.push(`${slot}:${c}`); save.cos[slot] = c; stylePrev = null;
+    const { slot, c } = stylePrev, it = styleItem(slot, c);
+    if (save.money < it.price) return;
+    save.money -= it.price; save.cosOwned.push(`${slot}:${c}`); save.cos[slot] = c; stylePrev = null;
     sfx('coin'); persist(); players[0]?.applyLook(); renderStyle(); return;
   }
   if (b.dataset.style) {
     const slot = b.dataset.style;
     if (b.dataset.c === 'default') { save.cos[slot] = null; stylePrev = null; }
     else {
-      const c = +b.dataset.c;
+      const c = ITEM_SLOTS[slot] ? b.dataset.c : +b.dataset.c;
       if (save.cosOwned.includes(`${slot}:${c}`)) { save.cos[slot] = c; stylePrev = null; }   // owned: wear it
       else stylePrev = { slot, c };                                         // not owned: try it on
     }
