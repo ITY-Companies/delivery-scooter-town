@@ -6,11 +6,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#173fb3">
-<title>Delivery Scooter Town</title>
+<title>Stack &amp; Dash</title>
 <meta name="description" content="Deliver food on a scooter with a wobbly tower of boxes. Keep your balance, eat, sleep, refuel, and try not to ragdoll into a bakery. Free to play in your browser.">
 <!-- link previews (Discord, WhatsApp, Facebook, X): og:image is a full URL on the GitHub Pages site -->
 <meta property="og:type" content="website">
-<meta property="og:title" content="Delivery Scooter Town">
+<meta property="og:title" content="Stack &amp; Dash">
 <meta property="og:description" content="Stack the boxes. Keep your balance. Try not to ragdoll into a bakery.">
 <meta property="og:image" content="https://ity-companies.github.io/delivery-scooter-town/icon/web/icon-512.png">
 <meta property="og:url" content="https://ity-companies.github.io/delivery-scooter-town/">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
 <!-- RELEASE VERSION: when you publish an update, change ?v= here AND on src/boot.js at the bottom (players then get fresh files) -->
-<link rel="stylesheet" href="style.css?v=1.4.1">
+<link rel="stylesheet" href="style.css?v=1.5.0">
 </head>
 <body>
 <script>/* show phone controls on the title screen before the 3D models finish loading (game.js re-checks) */
@@ -44,7 +44,7 @@
 <div id="panels"></div>
 
 <div id="title" class="overlay menu">
-  <div class="mlogo"><span class="l1">🛵 Delivery</span><span class="l2">Scooter Town</span></div>
+  <div class="mlogo"><span class="l1">📦 Deliver it all!</span><span class="l2">Stack <i>&amp;</i> Dash</span></div>
   <div class="mtop">
     <span class="mchip money" id="menuMoney">💰 $0</span>
     <span class="mchip streak" id="menuStreak">🔥 0</span>
@@ -274,12 +274,12 @@ window.DST_LOAD = (function () {
       ? '😵 This device or browser can’t show 3D graphics (WebGL is off or not supported). Try another browser, or turn on hardware acceleration.'
       : '😵 The game couldn’t load. Check your internet connection and try again.')
       + '<br><button class="big" onclick="location.reload()">↻ Try again</button>';
-    console.error('Delivery Scooter Town failed to start:', msg);
+    console.error('Stack & Dash failed to start:', msg);
   }
   addEventListener('error', function (e) { if (!ready) fail(e.message || 'a file failed to load'); });
   addEventListener('unhandledrejection', function (e) { if (!ready) fail(e.reason && e.reason.message || e.reason); });
   return { progress: progress, done: done, fail: fail };
 })();</script>
-<script type="module" src="src/boot.js?v=1.4.1" onerror="DST_LOAD.fail('Could not download the game code')"></script>
+<script type="module" src="src/boot.js?v=1.5.0" onerror="DST_LOAD.fail('Could not download the game code')"></script>
 </body>
 </html>

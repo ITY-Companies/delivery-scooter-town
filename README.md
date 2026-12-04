@@ -1,4 +1,6 @@
-# Delivery Scooter Town
+# Stack & Dash
+
+(Formerly Delivery Scooter Town. The repo and web address keep the old name so links keep working.)
 
 A low-poly browser game where you deliver food on a scooter, bike, or motorcycle with a wobbly tower of boxes on the back, and crash into things a lot.
 

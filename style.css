@@ -747,3 +747,7 @@ body.showroom #eventBanner { top: 60px; }   /* (purchase messages below the Shop
 @media (prefers-reduced-motion: reduce) {
   .mtile.pass, .pauserow [data-pause="pass"], .mtile.pass::before, .pauserow [data-pause="pass"]::before, .mtile.pass b, .passbadge { animation: none !important; }
 }
+
+/* logo: Stack & Dash, the & in yellow */
+.mlogo .l1 { font-size: 17px; }
+.mlogo .l2 i { font-style: normal; color: #ffd23f; }

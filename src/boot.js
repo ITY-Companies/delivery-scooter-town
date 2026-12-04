@@ -1,5 +1,5 @@
 // =====================================================================
-//  Delivery Scooter Town: start-up loader
+//  Stack & Dash: start-up loader
 //  Loads the libraries, then the game's code files in order. All the code files share one scope,
 //  so a function or variable in one file can be used in any file (see "Code layout" in README.md).
 //  New file? Add it to the right list below; a file can only use things at load time from files above it.

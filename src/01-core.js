@@ -1,6 +1,6 @@
 'use strict';
 // =====================================================================
-//  Delivery Scooter Town
+//  Stack & Dash
 //  Arcade delivery game: stack boxes, keep balance, ragdoll a lot.
 // =====================================================================
 
@@ -29,7 +29,7 @@ const DISTRICTS = [
 ];
 const worldOf = di => DISTRICTS[di]?.world || 0;
 const WORLDS = [
-  { name: 'Delivery Scooter Town', icon: '🏙️', spawn: [3, 18, 0] },     // [x, z, yaw]
+  { name: 'the City', icon: '🏙️', spawn: [3, 18, 0] },     // [x, z, yaw]
   { name: 'Dune Town', icon: '🏜️', spawn: [627, -30, 0] },
 ];
 
