@@ -515,3 +515,9 @@ body.steerbtns #stickZone { display: none; }
 .tb.steer { width: 84px; height: 78px; font-size: 30px; background: rgba(63,167,255,.85); }
 body.short #steerBtns { left: calc(env(safe-area-inset-left) + 8px); bottom: calc(env(safe-area-inset-bottom) + 8px); gap: 6px; }
 body.short .tb.steer { width: 64px; height: 56px; font-size: 22px; }
+/* button cluster layout: Gas sits in the middle between the two Lean buttons, Brake right above it */
+#tbtns { grid-template-columns: 46px 46px 64px 46px 46px; grid-template-areas: "reset yeet brake use use" "leanL leanL gas leanR leanR"; }
+body.short #tbtns { grid-template-columns: 34px 34px 52px 34px 34px; }
+#tbtns .tb { grid-column: auto; }
+#tbtns .reset { grid-area: reset; } #tbtns .yeet { grid-area: yeet; } #tbtns .use { grid-area: use; } #tbtns .brake { grid-area: brake; }
+#tbtns .lean[data-v="-1"] { grid-area: leanL; } #tbtns .lean[data-v="1"] { grid-area: leanR; } #tbtns .gas { grid-area: gas; }
