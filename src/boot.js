@@ -33,6 +33,7 @@ const BEFORE_MODELS = [
   '18-garage.js',          // Shop, Garage, Map picker, travelling between maps
   '18b-battle-pass.js',    // Battle Pass: XP, tiers, free + Gold rewards
   '19-game-state.js',      // started / time / slow motion flags
+  '19b-load-stage.js',     // loading screen: your rider on the motorcycle with a wobbling stack (3D)
 ];
 // Run once the 3D models have loaded (same order as before the split).
 const AFTER_MODELS = [
@@ -60,8 +61,11 @@ const load = file => new Promise((ok, fail) => {
 try {
   // progress bar: code files 0-15%, 3D models 15-95%, the rest 95-100%
   for (const [i, f] of BEFORE_MODELS.entries()) { await load(f); status.progress(0.15 * (i + 1) / BEFORE_MODELS.length); }
-  THREE.DefaultLoadingManager.onProgress = (url, done, total) => status.progress(0.15 + 0.8 * done / total);
+  loadModels.onEach = f => status.progress(0.15 + 0.8 * f);
+  // your rider + the motorcycle + boxes first, so the loading screen can show them riding while the rest loads
+  try { await loadModels(['rider', 'moto', 'box']); startLoadStage(); } catch (e) { console.warn('loading stage skipped:', e); }
   await loadModels();   // defined in 03-scene.js
+  stopLoadStage();
   for (const f of AFTER_MODELS) await load(f);
   status.progress(1);
   status.done();

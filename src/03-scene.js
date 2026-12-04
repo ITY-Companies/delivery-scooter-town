@@ -105,13 +105,16 @@ function duneEdge(x, z) {
 }
 // a point in a desert camp's own space (+z = the tent's front, facing town) -> world [x, z]
 const campLocal = (c, lx, lz) => { const s = Math.sin(c.rot), co = Math.cos(c.rot); return [c.x + lx * co + lz * s, c.z - lx * s + lz * co]; };
-async function loadModels() {
-  const loader = new GLTFLoader(), toLambert = new Map();
-  try {                                                                    // Dune Town terrain heights (built in Blender with the mesh)
+const ALL_MODELS = ['scooter', 'bike', 'moto', 'dirt', 'truck', 'buggy', 'pickup', 'rider', 'box', 'car', 'dunes', ...KIT_FILES];
+const _toLambert = new Map(), modelsDone = new Set();
+// Loads the 3D models (all of them, or just `only`, e.g. the loading screen's rider + motorcycle first). Skips ones already loaded.
+async function loadModels(only) {
+  const loader = new GLTFLoader(), toLambert = _toLambert;
+  if (!only && !DUNE) try {                                                // Dune Town terrain heights (built in Blender with the mesh)
     const j = await (await fetch(`assets/models/dune_height.json?v=${DST_VERSION}`)).json();
     DUNE = { ...j, h: Float32Array.from(j.h) };
   } catch (e) { console.warn('dune_height.json not loaded: the desert stays flat', e.message); }
-  await Promise.all(['scooter', 'bike', 'moto', 'dirt', 'truck', 'buggy', 'pickup', 'rider', 'box', 'car', 'dunes', ...KIT_FILES].map(async n => {
+  await Promise.all((only || ALL_MODELS).filter(n => !MODELS[n]).map(async n => {
     try {
       const gltf = await loader.loadAsync(`assets/models/${n}.glb?v=${DST_VERSION}`);
       gltf.scene.traverse(o => {
@@ -129,6 +132,7 @@ async function loadModels() {
       MODELS[n] = gltf.scene;
       if (KIT_FILES.includes(n) || n === 'dunes') for (const c of gltf.scene.children) MODELS[c.name] = c;
     } catch (e) { console.warn(`model ${n}.glb not loaded, using built-in shape`, e.message); }
+    modelsDone.add(n); loadModels.onEach?.(modelsDone.size / ALL_MODELS.length);   // loading bar
   }));
 }
 const recolorCache = new Map();
