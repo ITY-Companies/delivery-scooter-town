@@ -6,15 +6,43 @@ let settingsOpen = false;
 const QUALITY = {   // pixel ratio cap, sun shadow map size
   low: { dpr: 1, shadow: 512 }, medium: { dpr: 1.5, shadow: 1024 }, high: { dpr: 2, shadow: 2048 },
 };
+// ---------- auto smooth ----------
+// Watches the real frame rate while you play. If the device can't keep up (under ~48 FPS), it renders a little softer, one
+// step at a time, and checks the step actually helped (a phone capped at 30 FPS in battery saver gets nothing from it, so it
+// goes back to sharp). With steady headroom it steps back up to full sharpness. Gameplay never changes, only the picture.
+const SMOOTH = [{ res: 1, shadow: 1 }, { res: 0.85, shadow: 1 }, { res: 0.72, shadow: 1 }, { res: 0.6, shadow: 0.5 }];
+let smoothLv = 0;
+const fb = { t: 0, n: 0, good: 0, tried: null, noDrop: 0, noRaise: 0, raisedAt: -1e9 };
+function frameBudget(realDt) {
+  if (!settings.autoSmooth || !started || gamePaused() || realDt > 0.25) { fb.t = fb.n = 0; return; }   // menus, tab switches: not a fair sample
+  fb.t += realDt; fb.n++;
+  if (fb.t < 1.5) return;
+  const fps = fb.n / fb.t, now = performance.now(); fb.t = fb.n = 0;
+  if (fb.tried) {                                                        // judge the last step down
+    if (fps < fb.tried.fps + 4) { smoothLv = fb.tried.from; fb.noDrop = now + 120000; applyGraphics(); }   // didn't help: keep it sharp
+    fb.tried = null; return;
+  }
+  if (fps < 48) {
+    fb.good = 0;
+    if (smoothLv < SMOOTH.length - 1 && now > fb.noDrop) {
+      if (now - fb.raisedAt < 10000) fb.noRaise = now + 90000;           // just stepped up and it lagged again: stay put a while
+      fb.tried = { from: smoothLv, fps }; smoothLv++; applyGraphics();
+    }
+  } else if (fps > 57 && smoothLv > 0 && now > fb.noRaise) {
+    if (++fb.good >= 5) { smoothLv--; fb.good = 0; fb.raisedAt = now; applyGraphics(); }
+  } else fb.good = 0;
+}
 function fogFar() { return { near: 150, normal: 230, far: 330 }[settings.viewDist] || 230; }
 function applyGraphics() {
   const q = QUALITY[settings.quality] || QUALITY.medium;
   // the phone-sized screen is scaled up to fit the real one: render at the real screen's sharpness, within the quality cap
-  renderer.setPixelRatio(Math.min(Math.min(devicePixelRatio, q.dpr) * APP_SCALE, q.dpr * 2) * settings.resScale);
+  const smooth = settings.autoSmooth ? SMOOTH[smoothLv] : SMOOTH[0];
+  renderer.setPixelRatio(Math.min(Math.min(devicePixelRatio, q.dpr) * APP_SCALE, q.dpr * 2) * settings.resScale * smooth.res);
   renderer.setSize(viewW(), viewH());
   const shadowsChanged = renderer.shadowMap.enabled !== settings.shadows;
   renderer.shadowMap.enabled = settings.shadows; sun.castShadow = settings.shadows;
-  if (sun.shadow.mapSize.x !== q.shadow) { sun.shadow.mapSize.set(q.shadow, q.shadow); sun.shadow.map?.dispose(); sun.shadow.map = null; }
+  const shadowSize = Math.max(512, q.shadow * smooth.shadow);
+  if (sun.shadow.mapSize.x !== shadowSize) { sun.shadow.mapSize.set(shadowSize, shadowSize); sun.shadow.map?.dispose(); sun.shadow.map = null; }
   const lamp = interiorLights[0], lampShadow = settings.shadows && settings.quality === 'high';
   if (lamp.castShadow !== lampShadow) { lamp.castShadow = lampShadow; if (!lampShadow) { lamp.shadow.map?.dispose(); lamp.shadow.map = null; } }
   if (shadowsChanged) scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; });

@@ -1,5 +1,6 @@
 'use strict';
 buildTown();
+bakeGround();                                                           // merge the flat ground pieces (03-scene.js)
 // roofs (+ a little overhang) and restaurant awnings keep the rain off
 for (const r of roofs) shelters.push({ x0: r.x0 - 0.8, x1: r.x1 + 0.8, z0: r.z0 - 0.8, z1: r.z1 + 0.8, top: 9.6 });
 for (const r of restaurants) shelters.push({ x0: r.lot.cx - 13, x1: r.lot.cx + 13, z0: r.lot.cz + 8, z1: r.lot.cz + 11.6, top: 5.6 });
