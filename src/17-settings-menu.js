@@ -59,6 +59,13 @@ document.getElementById('settings').addEventListener('click', e => {
   settings[k] = v === 'true' ? true : v === 'false' ? false : v;
   applyGraphics(); saveSettings(); renderSettings();
 });
+// tabs: Sound / Controls / Gameplay / Graphics
+document.querySelector('#settings .settabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-stab]'); if (!b) return;
+  for (const t of b.parentElement.children) t.classList.toggle('on', t === b);
+  for (const sec of document.querySelectorAll('#settings .setsec')) sec.classList.toggle('hidden', sec.dataset.sec !== b.dataset.stab);
+  sfx('click');
+});
 document.getElementById('settingsBtn').addEventListener('click', () => toggleSettings());
 document.getElementById('titleSettings').addEventListener('click', () => toggleSettings(true));
 // FPS meter (Settings -> Show FPS)

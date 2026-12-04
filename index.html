@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
 <!-- RELEASE VERSION: when you publish an update, change ?v= here AND on src/boot.js at the bottom (players then get fresh files) -->
-<link rel="stylesheet" href="style.css?v=1.1.8">
+<link rel="stylesheet" href="style.css?v=1.1.9">
 </head>
 <body>
 <script>/* show phone controls on the title screen before the 3D models finish loading (game.js re-checks) */
@@ -118,25 +118,42 @@
 
 <div id="settings" class="overlay hidden">
   <div class="card setcard">
-    <div class="shophead"><h2>⚙️ Settings</h2><button id="closeSettings">Done</button></div>
-    <div id="records" class="taskhint"></div>
-    <h3>🔊 Sound</h3>
-    <div class="setrow"><label>Master volume</label><input type="range" min="0" max="100" data-set="master"><span class="val"></span></div>
-    <div class="setrow"><label>🏍️ Engine sound</label><input type="range" min="0" max="100" data-set="engine"><span class="val"></span></div>
-    <div class="setrow"><label>Effects (bumps, coins…)</label><input type="range" min="0" max="100" data-set="sfx"><span class="val"></span></div>
-    <div class="setrow"><label></label><button id="testSound">🔊 Test sound</button></div>
-    <h3>🎮 Gameplay</h3>
-    <div class="setrow"><label>Hunger, energy &amp; gas</label><div class="seg" data-seg="needs"><button data-v="full">Full</button><button data-v="relaxed">Relaxed</button><button data-v="off">Off</button></div></div>
-    <div class="setrow"><label>📱 Steering (touch)</label><div class="seg" data-seg="steer"><button data-v="stick">Joystick</button><button data-v="buttons">◀ ▶ Buttons</button></div></div>
-    <p class="taskhint">Buttons: steer with ◀ ▶ on the left, ride with ⛽ Gas and 🛑 Brake on the right.</p>
-    <p class="taskhint">Relaxed: half as hungry / tired and you never pass out. Off: no hunger, tiredness or gas. Just deliver!</p>
-    <h3>🎨 Graphics</h3>
-    <div class="setrow"><label>Quality</label><div class="seg" data-seg="quality"><button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high">High</button></div></div>
-    <div class="setrow"><label>Shadows</label><div class="seg" data-seg="shadows"><button data-v="false">Off</button><button data-v="true">On</button></div></div>
-    <div class="setrow"><label>Resolution</label><input type="range" min="50" max="100" step="5" data-set="resScale"><span class="val"></span></div>
-    <div class="setrow"><label>View distance</label><div class="seg" data-seg="viewDist"><button data-v="near">Near</button><button data-v="normal">Normal</button><button data-v="far">Far</button></div></div>
-    <div class="setrow"><label>Show FPS</label><div class="seg" data-seg="fps"><button data-v="false">Off</button><button data-v="true">On</button></div></div>
-    <p class="taskhint">Low quality or a lower resolution makes the game run smoother on older phones. Settings are saved on this device.</p>
+    <div class="sethead">
+      <h2>⚙️ Settings</h2>
+      <div class="tabs settabs">
+        <button data-stab="sound" class="on">🔊 Sound</button>
+        <button data-stab="controls">🎮 Controls</button>
+        <button data-stab="play">🍔 Gameplay</button>
+        <button data-stab="gfx">🖼️ Graphics</button>
+      </div>
+      <button id="closeSettings">✓ Done</button>
+    </div>
+    <div class="setbody">
+      <section class="setsec" data-sec="sound">
+        <div class="setrow"><label>🔊 Master volume<small>Everything you hear</small></label><input type="range" min="0" max="100" data-set="master"><span class="val"></span></div>
+        <div class="setrow"><label>🏍️ Engine<small>Your ride and traffic</small></label><input type="range" min="0" max="100" data-set="engine"><span class="val"></span></div>
+        <div class="setrow"><label>🪙 Effects<small>Bumps, coins, crashes</small></label><input type="range" min="0" max="100" data-set="sfx"><span class="val"></span></div>
+        <div class="setrow"><label>🎧 Try it<small>A rev and a coin</small></label><button id="testSound">▶ Test sound</button></div>
+      </section>
+      <section class="setsec hidden" data-sec="controls">
+        <div class="setrow"><label>🕹️ Steering<small>Touch screens</small></label><div class="seg" data-seg="steer"><button data-v="stick">Joystick</button><button data-v="buttons">◀ ▶ Buttons</button></div></div>
+        <p class="sethint"><b>Joystick:</b> drag on the left half of the screen to steer and ride.<br><b>◀ ▶ Buttons:</b> steer with the arrows on the left, ride with ⛽ Gas and 🛑 Brake on the right.</p>
+        <p class="sethint keysonly"><b>Keyboard:</b> W A S D to ride · Q / E to lean · Space to hop on or off · T tasks · G snack bag · B shop · Esc pause.</p>
+      </section>
+      <section class="setsec hidden" data-sec="play">
+        <div class="setrow"><label>🍔 Hunger, energy &amp; gas<small>Eat, sleep and fill up</small></label><div class="seg" data-seg="needs"><button data-v="full">Full</button><button data-v="relaxed">Relaxed</button><button data-v="off">Off</button></div></div>
+        <p class="sethint"><b>Relaxed:</b> half as hungry and tired, and you never pass out. <b>Off:</b> no hunger, tiredness or gas. Just deliver!</p>
+        <div id="records" class="sethint"></div>
+      </section>
+      <section class="setsec hidden" data-sec="gfx">
+        <div class="setrow"><label>✨ Quality<small>Lower = smoother</small></label><div class="seg" data-seg="quality"><button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high">High</button></div></div>
+        <div class="setrow"><label>🌗 Shadows</label><div class="seg" data-seg="shadows"><button data-v="false">Off</button><button data-v="true">On</button></div></div>
+        <div class="setrow"><label>🔍 Resolution<small>Sharpness of the picture</small></label><input type="range" min="50" max="100" step="5" data-set="resScale"><span class="val"></span></div>
+        <div class="setrow"><label>🔭 View distance</label><div class="seg" data-seg="viewDist"><button data-v="near">Near</button><button data-v="normal">Normal</button><button data-v="far">Far</button></div></div>
+        <div class="setrow"><label>📈 Show FPS</label><div class="seg" data-seg="fps"><button data-v="false">Off</button><button data-v="true">On</button></div></div>
+        <p class="sethint">Low quality or a lower resolution runs smoother on older phones. Settings are saved on this device.</p>
+      </section>
+    </div>
   </div>
 </div>
 
@@ -242,6 +259,6 @@ window.DST_LOAD = (function () {
   addEventListener('unhandledrejection', function (e) { if (!ready) fail(e.reason && e.reason.message || e.reason); });
   return { progress: progress, done: done, fail: fail };
 })();</script>
-<script type="module" src="src/boot.js?v=1.1.8" onerror="DST_LOAD.fail('Could not download the game code')"></script>
+<script type="module" src="src/boot.js?v=1.1.9" onerror="DST_LOAD.fail('Could not download the game code')"></script>
 </body>
 </html>

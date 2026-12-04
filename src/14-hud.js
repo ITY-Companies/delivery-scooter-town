@@ -49,6 +49,14 @@ function makePanel(p) {
   if (TOUCH && p.idx === 0) {                                            // phone: camera + reset buttons sit under the info, top left
     const quick = document.createElement('div'); quick.className = 'quick';
     quick.append(document.getElementById('camBtn'), document.querySelector('#tbtns .reset'));
+    // second row: snack bag + shop (out of the top bar), drawn as square buttons like the two above
+    const bag = document.getElementById('bagBtn'), shop = document.getElementById('shopBtn');
+    if (!bag.classList.contains('tb')) {
+      const cnt = document.getElementById('bagCount'), sm = document.createElement('small'); sm.append(cnt);
+      bag.replaceChildren('🎒', sm); shop.innerHTML = '🛒<small>shop</small>';
+      bag.classList.add('tb'); shop.classList.add('tb');
+    }
+    quick.append(bag, shop);
     el.querySelector('.info').appendChild(quick);
   }
   const q = s => el.querySelector(s);

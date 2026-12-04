@@ -533,3 +533,32 @@ body.short #tbtns { grid-template-columns: 34px 34px 52px 34px 34px; }
 /* Settings + Pause in the top-right corner */
 #cornerBtns { position: fixed; top: calc(env(safe-area-inset-top) + 5px); right: calc(env(safe-area-inset-right) + 8px); display: flex; gap: 4px; z-index: 5; }
 #topbar.hidden ~ #cornerBtns, body.showroom #cornerBtns { display: none; }
+/* top-left button block: camera + reset, then snack bag + shop */
+.ppanel .quick { display: grid; grid-template-columns: 54px 54px; gap: 5px; }
+.ppanel .quick .pill.tb { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; white-space: nowrap; font-size: 16px; color: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.25); }
+.ppanel .quick .pill.tb.bag { background: rgba(255,159,28,.88); }
+.ppanel .quick .pill.tb.bag small { text-transform: none; }
+.ppanel .quick #shopBtn { background: rgba(255,210,63,.92); color: #1d2433; }
+
+/* =====================================================================
+   SETTINGS: tabbed card (Sound / Controls / Gameplay / Graphics), one row card per setting
+   ===================================================================== */
+#settings .setcard { max-width: 640px; height: min(100%, 360px); display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.sethead { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 2px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); }
+.sethead h2 { margin: 0; font-size: 20px; white-space: nowrap; }
+.settabs { flex: 1; justify-content: center; }
+.settabs button { padding: 5px 10px; font-size: 12px; white-space: nowrap; }
+#closeSettings { background: #2b9348; color: #fff; border: 2px solid #fff; border-radius: 12px; padding: 6px 12px; font-size: 13px; white-space: nowrap; }
+.setbody { flex: 1; overflow: auto; padding: 10px 12px 12px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.3) transparent; }
+.setsec { display: flex; flex-direction: column; gap: 6px; }
+#settings .setrow { grid-template-columns: minmax(150px, 1fr) minmax(0, 260px) 44px; gap: 12px; padding: 8px 12px; border: 0; border-radius: 12px; background: rgba(255,255,255,.07); min-height: 50px; }
+#settings .setrow label { font-size: 14px; line-height: 1.15; }
+#settings .setrow label small { display: block; font-size: 10.5px; font-weight: 600; color: #b8c4d8; margin-top: 2px; }
+#settings .setrow .seg { flex-wrap: nowrap; gap: 4px; background: rgba(0,0,0,.2); border-radius: 10px; padding: 3px; }
+#settings .setrow .seg button { flex: 1; padding: 6px 8px; font-size: 12.5px; border-radius: 8px; white-space: nowrap; }
+#settings .setrow .val { font-size: 13px; }
+#settings .setrow > button { grid-column: 2 / 4; justify-self: stretch; padding: 7px 12px; font-size: 13px; }
+.sethint { margin: 2px 2px 0; font-size: 11.5px; line-height: 1.4; color: #c9d3e3; background: rgba(255,255,255,.04); border-radius: 10px; padding: 7px 10px; }
+.sethint b { color: #ffd23f; }
+#records:empty { display: none; }
+.ppanel .quick .tb { grid-column: auto; }
