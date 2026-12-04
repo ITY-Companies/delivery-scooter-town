@@ -60,6 +60,10 @@ function makePanel(p) {
       bag.classList.add('tb'); shop.classList.add('tb');
     }
     quick.append(bag, shop);
+    // dashboard: balance meter on top, then hunger + energy to the left of the speed / gas gauge
+    const dash = el.querySelector('.dash'), row = document.createElement('div'); row.className = 'dashrow';
+    row.append(el.querySelector('.needs'), el.querySelector('.gauge'));
+    dash.append(el.querySelector('.balance'), row);
     el.querySelector('.info').appendChild(quick);
   }
   const q = s => el.querySelector(s);

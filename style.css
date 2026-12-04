@@ -573,3 +573,8 @@ body.short #tbtns { grid-template-columns: 34px 34px 52px 34px 34px; }
 .ppanel .quick .pill.tb { width: 44px; height: 36px; font-size: 14px; border-radius: 10px; }
 .ppanel .quick .pill.tb small { font-size: 7.5px; }
 body.short .ppanel .info { top: 32px; }
+/* phone dashboard: balance meter across the top, hunger + energy left of the gauge */
+.ppanel .dash .balance { width: 100%; }
+.ppanel .dashrow { display: flex; align-items: stretch; gap: 4px; }
+body.short .ppanel .dashrow .needs { width: 92px; justify-content: center; gap: 6px; padding: 4px 7px; }
+body.short .ppanel .dashrow .need { font-size: 9px; }
