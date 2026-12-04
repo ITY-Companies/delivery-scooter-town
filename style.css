@@ -596,3 +596,12 @@ body.short #stickBase { scale: var(--hud); }
 .gwarn { margin: 6px 0 2px; font-size: 11.5px; line-height: 1.35; color: #ffd8a8; background: rgba(255,159,28,.14); border: 1px solid rgba(255,159,28,.4); border-radius: 10px; padding: 6px 8px; }
 .gbtn.dunebuy { background: linear-gradient(180deg, #f4b860, #d98a2b); }
 .gnote { margin: 0; font-size: 11px; color: #c9d3e3; text-align: center; }
+
+/* main menu: 6 tiles (Garage, Style, Upgrades, Towns, Records, Help) */
+.mside { top: 84px; gap: 6px; }
+.mside .mtile { width: 58px; height: 56px; }
+.mside .mtile b { font-size: 21px; }
+.mtile.upgrades { background: #2b9348; } .mtile.towns { background: #e76f51; }
+/* pause menu: Garage / Upgrades / Towns in one row */
+.pauserow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pauserow button { padding: 9px 6px; font-size: 13px; }

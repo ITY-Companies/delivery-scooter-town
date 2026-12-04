@@ -3,7 +3,8 @@
 //  GARAGE + STYLE (the shop)
 //  Both are full-screen "showrooms": the game pauses and the camera looks at a parked copy of player 1's rider in
 //  front of the house (the showcase, see 22-menu.js), which shows the ride / colours you are looking at.
-//  Garage tabs: Rides (browse, buy, ride), Upgrades, Towns (unlock districts, travel). Style: helmet, jacket, paint.
+//  One screen, three separate pages (each opened on its own from the main menu / pause menu):
+//  Garage (browse, buy, ride), Upgrades, Towns (unlock districts, travel). Style is its own screen.
 // =====================================================================
 let shopOpen = false, styleOpen = false;
 let gTab = 'rides', gSel = 'scooter';
@@ -25,12 +26,14 @@ function leaveShowroom() {
   else { buildShowcase(); renderMenu(); }                                // back to the lobby: your own ride again
 }
 
-function toggleShop(force) {
+const SHOP_TITLES = { rides: '🏍️ Garage', upgrades: '⬆️ Upgrades', towns: '🗺️ Towns' };
+// page: 'rides' (the Garage), 'upgrades' or 'towns'
+function toggleShop(force, page = 'rides') {
   const open = force ?? !shopOpen;
   if (open && styleOpen) { styleOpen = false; document.getElementById('styleScreen').classList.add('hidden'); }
   shopOpen = open;
   document.getElementById('shop').classList.toggle('hidden', !shopOpen);
-  if (shopOpen) { gTab = 'rides'; gSel = curRide(); enterShowroom(); renderShop(); }
+  if (shopOpen) { gTab = page; gSel = curRide(); document.getElementById('shopTitle').textContent = SHOP_TITLES[page]; enterShowroom(); renderShop(); }
   else leaveShowroom();
 }
 function toggleStyle(force) {
@@ -54,7 +57,6 @@ function rideState(k) {                                                  // what
 function renderShop() {
   const $ = id => document.getElementById(id);
   $('shopMoney').textContent = `💰 ${money$(save.money)}`;
-  for (const b of document.querySelectorAll('#garageTabs button')) b.classList.toggle('on', b.dataset.tab === gTab);
   const rides = gTab === 'rides';
   $('shop').classList.toggle('rides', rides);
   buildShowcase(rides ? gSel : curRide());
@@ -126,7 +128,6 @@ function stepRide(d) {
 document.getElementById('shop').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'closeShop') { toggleShop(false); return; }
-  if (b.dataset.tab) { if (b.dataset.tab === 'style') { toggleStyle(true); return; } gTab = b.dataset.tab; renderShop(); return; }
   if (b.dataset.step) { stepRide(+b.dataset.step); return; }
   if (b.dataset.sel) { gSel = b.dataset.sel; renderShop(); return; }
   if (b.dataset.buy) { const v = VEHICLES[b.dataset.buy]; if (save.money >= v.cost) { save.money -= v.cost; save.owned[b.dataset.buy] = true; sfx('coin'); } }

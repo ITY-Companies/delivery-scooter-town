@@ -94,7 +94,7 @@ document.querySelector('.mside').addEventListener('click', e => {
   const m = b.dataset.menu;
   if (m === 'howto') { toggleHowto(true); return; }
   if (m === 'records') { renderMenu(); toggleRecords(true); return; }
-  if (m === 'style') toggleStyle(true); else toggleShop(true);
+  if (m === 'style') toggleStyle(true); else toggleShop(true, m === 'garage' ? 'rides' : m);
 });
 // closing Settings opened from the main menu: show any changes
 document.getElementById('closeSettings').addEventListener('click', () => { if (!started) renderMenu(); });
@@ -129,6 +129,7 @@ document.getElementById('pauseBtn').addEventListener('click', () => togglePause(
 document.getElementById('pauseResume').addEventListener('click', () => togglePause(false));
 pauseEl.addEventListener('click', e => {
   const b = e.target.closest('button[data-pause]'); if (!b) return;
+  if (SHOP_TITLES[b.dataset.pause]) { togglePause(false); toggleShop(true, b.dataset.pause); return; }   // Garage / Upgrades / Towns
   if (b.dataset.pause === 'howto') toggleHowto(true);
   if (b.dataset.pause === 'settings') toggleSettings(true);
 });
