@@ -43,39 +43,38 @@
 <div id="panels"></div>
 
 <div id="title" class="overlay menu">
-  <div id="menuRide" class="menuride"></div>
-  <div class="card menupanel">
-    <div class="menuhead">
-      <div>
-        <h1>🛵 Delivery Scooter Town</h1>
-        <p class="tag">Stack the boxes. Keep your balance. Try not to ragdoll into a bakery.</p>
-      </div>
-      <div class="menupills"><span class="pill" id="menuMoney">💰 $0</span><span class="pill streak" id="menuStreak">🔥 0</span></div>
-    </div>
-    <div class="row playrow">
-      <button id="soloBtn" class="big play" disabled>▶ Play</button>
-      <button id="coopBtn" class="big alt" disabled>👥 Co-op · split screen</button>
-    </div>
+  <div class="mlogo"><span class="l1">🛵 Delivery</span><span class="l2">Scooter Town</span></div>
+  <div class="mtop">
+    <span class="mchip money" id="menuMoney">💰 $0</span>
+    <span class="mchip streak" id="menuStreak">🔥 0</span>
+    <button id="titleSettings" class="mround" aria-label="Settings">⚙️</button>
+  </div>
+  <nav class="mside">
+    <button class="mtile garage" data-menu="garage"><b>🏍️</b>Garage</button>
+    <button class="mtile style" data-menu="style"><b>🎨</b>Style</button>
+    <button class="mtile records" data-menu="records"><b>🏅</b>Records</button>
+    <button class="mtile help" data-menu="howto"><b>❓</b>Help</button>
+  </nav>
+  <section class="mdaily">
+    <div class="mdhead"><span>📅 Today</span><span id="menuDayCount">0 / 5</span></div>
+    <div class="mdbar"><i id="menuDayBar"></i></div>
+    <div id="titleStreak" class="mdsub"></div>
+    <div class="mdtitle">🏆 Daily missions</div>
+    <div id="menuDaily" class="mdlist"></div>
+  </section>
+  <div class="mride" id="menuRide"></div>
+  <div class="mplay">
     <div id="loadStatus" class="loadstatus" role="status">Loading the town… <span id="loadPct">0%</span><div class="loadbar"><i id="loadBar"></i></div></div>
-    <div class="menugrid">
-      <section class="msec">
-        <h3>📅 Today</h3>
-        <div id="titleStreak" class="streakline"></div>
-        <div class="cbar daybar"><i id="menuDayBar"></i></div>
-        <div id="menuDaily" class="mchal"></div>
-      </section>
-      <section class="msec">
-        <h3>🏅 Your records</h3>
-        <div id="menuRecords" class="mrec"></div>
-      </section>
-    </div>
-    <div class="menubtns">
-      <button data-menu="garage">🏍️ Garage &amp; shop</button>
-      <button data-menu="style">🎨 Style</button>
-      <button data-menu="howto">❓ How to play</button>
-      <button id="titleSettings">⚙️ Settings</button>
-    </div>
-    <div class="menufoot" id="menuVersion"></div>
+    <button id="soloBtn" class="playbtn" disabled>▶ PLAY<small id="menuPlaySub">Downtown</small></button>
+    <button id="coopBtn" class="coopbtn" disabled>👥 Co-op</button>
+  </div>
+  <div class="menufoot" id="menuVersion"></div>
+</div>
+
+<div id="recordsPop" class="overlay hidden">
+  <div class="card reccard">
+    <div class="shophead"><h2>🏅 Your records</h2><button id="closeRecords">Close</button></div>
+    <div id="menuRecords" class="recgrid"></div>
   </div>
 </div>
 

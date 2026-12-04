@@ -9,7 +9,8 @@ const QUALITY = {   // pixel ratio cap, sun shadow map size
 function fogFar() { return { near: 150, normal: 230, far: 330 }[settings.viewDist] || 230; }
 function applyGraphics() {
   const q = QUALITY[settings.quality] || QUALITY.medium;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, q.dpr) * settings.resScale);
+  // the phone-sized screen is scaled up to fit the real one: render at the real screen's sharpness, within the quality cap
+  renderer.setPixelRatio(Math.min(Math.min(devicePixelRatio, q.dpr) * APP_SCALE, q.dpr * 2) * settings.resScale);
   renderer.setSize(viewW(), viewH());
   const shadowsChanged = renderer.shadowMap.enabled !== settings.shadows;
   renderer.shadowMap.enabled = settings.shadows; sun.castShadow = settings.shadows;

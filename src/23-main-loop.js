@@ -51,7 +51,7 @@ let persistT = 5;
 function render() {
   const w = viewW(), h = viewH();
   if (!started) {
-    aimMenuCamera(w, h);                                                 // main menu: your rider in front of your house (23-menu.js)
+    aimMenuCamera(w, h);                                                 // main menu: your rider in front of your house (22-menu.js)
     renderer.setScissorTest(false); renderer.setViewport(0, 0, w, h); renderer.render(scene, menuCam);
     return;
   }
@@ -87,8 +87,9 @@ function frame(now) {
 }
 applyGraphics();                                                        // saved graphics settings
 requestAnimationFrame(frame);
-addEventListener('resize', applyOrientation);
-addEventListener('orientationchange', () => setTimeout(applyOrientation, 200));
+const fitScreen = () => { applyOrientation(); applyGraphics(); };      // re-fit the phone-sized screen + its sharpness
+addEventListener('resize', fitScreen);
+addEventListener('orientationchange', () => setTimeout(fitScreen, 200));
 
 // debug hook for testing
 window.__dst = { clock, startRobbery, robbery: () => robbery, streetLights, zones, home, gasStations, gasLots, peds, cars, walls, blockedAt, shelters, puddles, wetAt, stalls, step: (dt, n) => { for (let i = 0; i < n; i++) update(dt); }, keys, renderer, scene, players, orders: () => orders, save, events, startEvent, endEvent, spawnOrder, loadBox, chal, ensureDaily, settings, tut: () => tutStep };

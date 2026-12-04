@@ -34,7 +34,7 @@ addEventListener('keydown', e => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
   keys.add(e.code);
-  if (e.code === 'Escape' && typeof handleMenuEscape === 'function' && handleMenuEscape()) return;   // pause / main menu (23-menu.js)
+  if (e.code === 'Escape' && typeof handleMenuEscape === 'function' && handleMenuEscape()) return;   // pause / main menu (22-menu.js)
   if (!started || pauseOpen || howtoOpen) return;
   if (e.code === 'KeyB' || (e.code === 'Escape' && shopOpen)) { if (tasksOpen) toggleTasks(false); if (bagOpen) toggleBag(false); toggleShop(); }
   if (e.code === 'KeyT' || (e.code === 'Escape' && tasksOpen)) toggleTasks();

@@ -20,7 +20,8 @@ The game is a static website: no server code and no build step. Upload the folde
 - **Loading screen:** Solo stays greyed out with a progress bar until the town (about 10 MB of models) has loaded. If something fails (no connection, or a device without WebGL), players see a message and a Try again button instead of a frozen screen.
 
 ## Menus
-- **Main menu:** your rider is parked on your current ride in front of your house, next to a dashboard: money, streak, today's deliveries and daily challenges, your records, and shortcuts to the Garage & shop, Style, How to play and Settings. Rides and styles you pick there show on the parked rider straight away.
+- **Main menu (lobby):** your rider is parked on your current ride in front of your house, in the middle of the screen. Around it: your money and streak (top right), Garage, Style, Records and Help buttons (left), today's deliveries and the 3 daily missions (right), and a big PLAY button (bottom right). Rides and styles you pick in the Garage show on the parked rider straight away.
+- **Always a phone screen:** the game is always laid out as a landscape phone (390 units tall, 16:9 to 19.5:9 wide) and scaled to fit any screen, with dark bars at the edges if the shape doesn't match. On a computer it looks the same as on a phone, just bigger. The numbers are at the top of `src/03-scene.js` (`APP_H`, `APP_MIN_ASPECT`, `APP_MAX_ASPECT`).
 - **Pause:** press **Esc** or tap **⏸** in the top bar. The game also pauses by itself when you switch apps or tabs. From the pause menu: Resume, How to play, Settings, or **Save and quit to menu** (tap twice; money, rides, upgrades and records are kept, orders in progress are dropped).
 
 ## How it plays
@@ -96,8 +97,8 @@ The game's code is in `src/`, one file per part of the game. The number in front
 | `19-game-state.js` | Started / time / slow-motion flags |
 | `20-startup.js` | Runs after the models load: builds the town, Solo / Co-op buttons, the tutorial |
 | `21-effects.js` | Interior lights, exhaust smoke |
-| `22-main-loop.js` | `update()`, `render()`, the frame loop, and the `window.__dst` debug hook |
-| `23-menu.js` | Main menu dashboard (with your parked rider), How to play, pause menu |
+| `22-menu.js` | Main menu lobby (with your parked rider), records, How to play, pause menu |
+| `23-main-loop.js` | `update()`, `render()`, the frame loop (it starts the game running, so it loads last), and the `window.__dst` debug hook |
 
 How it fits together:
 - All the files share one scope, so a function or variable from any file can be used in any other. To find where something is defined, search `src/` for `function name` or `const name`.

@@ -37,8 +37,8 @@ const BEFORE_MODELS = [
 const AFTER_MODELS = [
   '20-startup.js',         // build the town, Solo / Co-op buttons, first-play tutorial
   '21-effects.js',         // interior lights, exhaust smoke
-  '22-main-loop.js',       // update(), render(), the frame loop, debug hook
-  '23-menu.js',            // main menu dashboard, How to play, pause menu
+  '22-menu.js',            // main menu lobby, records, How to play, pause menu
+  '23-main-loop.js',       // update(), render(), the frame loop (starts it, so it loads last), debug hook
 ];
 
 // Release version, taken from index.html (src/boot.js?v=...). Added to every file's address so that after an

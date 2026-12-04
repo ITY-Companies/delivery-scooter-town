@@ -18,6 +18,7 @@ function buildShowcase() {
   showcase = p;
   const v = VEHICLES[p.vk];
   document.getElementById('menuRide').textContent = `${v.icon || { scooter: '🛵', bike: '🚲', moto: '🏍️' }[p.vk] || '🛵'} ${v.name}`;
+  document.getElementById('menuPlaySub').textContent = `Downtown · ${v.name}`;
 }
 function removeShowcase() {
   if (!showcase) return;
@@ -25,8 +26,8 @@ function removeShowcase() {
   showcase = null;
   document.getElementById('menuRide').textContent = '';
 }
-// Camera slowly swings round in front of the rider. The view is shifted so the rider sits in the left part of the
-// screen, beside the dashboard.
+// Camera slowly swings round in front of the rider. The view is shifted so the rider stands in the open middle of
+// the screen, between the side buttons (left) and the missions panel + PLAY button (right).
 function aimMenuCamera(w, h) {
   menuCam.aspect = w / h;
   if (!showcase) {                                                       // (still loading: slow orbit over the town)
@@ -36,45 +37,53 @@ function aimMenuCamera(w, h) {
     return;
   }
   const t = performance.now() / 1000, c = showcase.root.position;
-  const ang = SHOWCASE_AT.yaw + 0.45 + Math.sin(t * 0.18) * 0.45, dist = 6.4;
-  menuCam.position.set(c.x + Math.sin(ang) * dist, c.y + 1.7, c.z + Math.cos(ang) * dist);
-  menuCam.lookAt(c.x, c.y + 0.95, c.z);
-  menuCam.setViewOffset(w, h, w * 0.27, 0, w, h);                        // rider at ~23% from the left
+  const ang = SHOWCASE_AT.yaw + 1.0 + Math.sin(t * 0.18) * 0.3, dist = 5.6;
+  menuCam.position.set(c.x + Math.sin(ang) * dist, c.y + 1.5, c.z + Math.cos(ang) * dist);
+  menuCam.lookAt(c.x, c.y + 0.85, c.z);
+  menuCam.setViewOffset(w, h, w * 0.08, 0, w, h);                        // rider at ~42% from the left
   menuCam.updateProjectionMatrix();
 }
 
-// ---------- the dashboard ----------
+// ---------- the lobby ----------
 function renderMenu() {
   const $ = id => document.getElementById(id);
   $('menuMoney').textContent = `💰 $${save.money.toLocaleString()}`;
-  $('menuStreak').textContent = `🔥 ${save.streak}-day streak`;
+  $('menuStreak').textContent = `🔥 ${save.streak} day${save.streak === 1 ? '' : 's'}`;
+  $('menuDayCount').textContent = `${Math.min(save.todayDeliveries, DAILY_GOAL)} / ${DAILY_GOAL}`;
   $('titleStreak').textContent = save.todayDeliveries >= DAILY_GOAL
-    ? `✅ ${save.todayDeliveries} deliveries today. Streak safe!`
-    : `${save.todayDeliveries} / ${DAILY_GOAL} deliveries today${save.streak ? ' to keep your streak' : ' to start a streak'} (+5% pay per day)`;
+    ? '✅ Streak safe for today!'
+    : `Deliveries today ${save.streak ? 'to keep your streak' : 'to start a streak'} (+5% pay per day)`;
   $('menuDayBar').style.width = `${Math.min(1, save.todayDeliveries / DAILY_GOAL) * 100}%`;
   const D = ensureDaily();
   $('menuDaily').innerHTML = D.ids.map(id => {
     const C = CHALLENGES[id], v = Math.min(D.prog[id] || 0, C.goal), done = D.done[id];
-    const shown = C.unit === '$' ? `$${Math.round(v)}/$${C.goal}` : `${Math.round(v * 10) / 10}/${C.goal}${C.unit || ''}`;
-    return `<div class="${done ? 'done' : ''}"><span>${C.icon} ${C.text}</span><em>${done ? '✅ Done' : `${shown} · $${C.reward}`}</em></div>`;
+    return `<div class="${done ? 'done' : ''}"><span>${C.icon} ${C.text}</span><span class="rw">${done ? '✓' : '$' + C.reward}</span>
+      <div class="pb"><i style="width:${v / C.goal * 100}%"></i></div></div>`;
   }).join('');
   const towns = save.districts.filter(Boolean).length;
   $('menuRecords').innerHTML = [
-    ['📦 Deliveries', save.total],
-    ['⭐ Perfect (3 stars)', save.stars3],
-    ['🔥 Best combo', `×${save.bestCombo}`],
-    ['🗓️ Best streak', `${Math.max(save.best || 0, save.streak)} days`],
-    ['🤸 Longest flight', `${save.bestFlight.toFixed(1)} m`],
-    ['🗺️ Districts', `${towns} / ${DISTRICTS.length}`],
-  ].map(([k, v]) => `<div>${k} <b>${v}</b></div>`).join('');
+    ['📦', 'Deliveries', save.total],
+    ['⭐', 'Perfect (3 stars)', save.stars3],
+    ['🔥', 'Best combo', `×${save.bestCombo}`],
+    ['🗓️', 'Best streak', `${Math.max(save.best || 0, save.streak)} days`],
+    ['🤸', 'Longest flight', `${save.bestFlight.toFixed(1)} m`],
+    ['🗺️', 'Districts', `${towns} / ${DISTRICTS.length}`],
+  ].map(([i, k, v]) => `<div><i>${i}</i><b>${v}</b>${k}</div>`).join('');
   $('menuVersion').textContent = `v${window.DST_VERSION || 'dev'}`;
 }
 function refreshMenu() { renderMenu(); buildShowcase(); }                 // after buying / equipping in the shop
 
-document.querySelector('.menubtns').addEventListener('click', e => {
+let recordsOpen = false;
+function toggleRecords(force) {
+  recordsOpen = force ?? !recordsOpen;
+  document.getElementById('recordsPop').classList.toggle('hidden', !recordsOpen);
+}
+document.getElementById('closeRecords').addEventListener('click', () => toggleRecords(false));
+document.querySelector('.mside').addEventListener('click', e => {
   const b = e.target.closest('button[data-menu]'); if (!b) return;
   const m = b.dataset.menu;
   if (m === 'howto') { toggleHowto(true); return; }
+  if (m === 'records') { renderMenu(); toggleRecords(true); return; }
   toggleShop(true);
   const card = document.querySelector('#shop .card');
   if (m === 'style') document.getElementById('shopStyle').scrollIntoView({ block: 'start' });
@@ -130,7 +139,11 @@ quitBtn.addEventListener('click', () => {
 function handleMenuEscape() {
   if (howtoOpen) { toggleHowto(false); return true; }
   if (settingsOpen && (pauseOpen || !started)) { toggleSettings(false); if (!started) renderMenu(); return true; }
-  if (!started) { if (shopOpen) { toggleShop(false); renderMenu(); return true; } return false; }
+  if (!started) {
+    if (recordsOpen) { toggleRecords(false); return true; }
+    if (shopOpen) { toggleShop(false); renderMenu(); return true; }
+    return false;
+  }
   if (pauseOpen) { togglePause(false); return true; }
   if (shopOpen || tasksOpen || settingsOpen || bagOpen) return false;    // 06-input.js closes those
   togglePause(true); return true;
