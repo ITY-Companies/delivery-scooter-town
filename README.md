@@ -12,6 +12,8 @@ python -m http.server 8123
 Then open http://localhost:8123. The game needs internet the first time so it can load Three.js and cannon-es from jsDelivr.
 
 ## Publishing
+**Live:** https://ity-companies.github.io/delivery-scooter-town/ (GitHub Pages, repo `ITY-Companies/delivery-scooter-town`). Pushing to the Pages branch updates the site in a minute or two.
+
 The game is a static website: no server code and no build step. Upload the folder as it is to any static host (GitHub Pages, Netlify, Cloudflare Pages, itch.io as an HTML game). All paths are relative, so it also works from a sub-folder such as `username.github.io/delivery-scooter-town/`.
 - **Files players need:** `index.html`, `style.css`, `manifest.webmanifest`, `src/`, `assets/`, `icon/`. `tools/` and `README.md` are only for making the game and can be left out.
 - **Every update:** raise the version number in `index.html`. It appears twice, as `style.css?v=1.0.0` and `src/boot.js?v=1.0.0`. Change both, for example to `1.0.1`. Browsers then download all the new files instead of mixing them with old cached ones (which can break the game).
