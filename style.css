@@ -850,7 +850,7 @@ body.touch .keysonly-i { display: none; }
 /* progress */
 .ldbottom { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); width: min(460px, 86vw); text-align: center; }
 .ldbottom .ldbar { height: 14px; border-radius: 999px; background: rgba(255,255,255,.25); border: 2px solid #fff; overflow: hidden; }
-.ldbottom .ldbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffd23f, #ff8c1a); transition: width .25s; }
+.ldbottom .ldbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffd23f, #ff8c1a); }
 .ldpct { margin-top: 8px; font-weight: 700; font-size: 15px; text-shadow: 0 2px 0 rgba(0,0,0,.35); }
 .ldpct b { color: #ffd23f; margin-right: 6px; }
 #loader.failed .ldbike * { animation-play-state: paused; }
@@ -862,7 +862,8 @@ body.touch .keysonly-i { display: none; }
 /* ---------- loading screen, 3D mode: your rider + the motorcycle are rendered behind these overlays ---------- */
 .ldtap { display: none; }
 #loader.live { background: transparent; }
-#loader.live .ldsky, #loader.live .ldcity, #loader.live .ldroad, #loader.live .ldbike { opacity: 0; transition: opacity .6s; }
+/* switch instantly: the town models are being unpacked right then, which would freeze a fade half-way */
+#loader.live .ldsky, #loader.live .ldcity, #loader.live .ldroad, #loader.live .ldbike { display: none; }
 #loader.live::before { content: ''; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(rgba(10,20,40,.45), transparent 26%, transparent 66%, rgba(10,20,40,.6)); }
 body.ldlive #title { visibility: hidden; }
